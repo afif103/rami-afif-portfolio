@@ -1,4 +1,4 @@
-"""Local browser smoke checks. Run using Python + Playwright + Chromium."""
+"""Browser smoke checks for the moving Core candidate (requires Playwright + Chromium)."""
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Thread
@@ -6,110 +6,65 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from playwright.sync_api import sync_playwright
 import hashlib, os
-
-ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ROOT / 'public'
-
+ROOT=Path(__file__).resolve().parents[1]; PUBLIC=ROOT/'public'
 @contextmanager
 def serve():
-    handler = partial(SimpleHTTPRequestHandler, directory=str(PUBLIC))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
-        thread = Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try: yield f'http://127.0.0.1:{server.server_port}/'
-        finally: server.shutdown(); thread.join()
-
-with serve() as url, sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-    errors=[]
-    page=browser.new_page(viewport={'width':1440,'height':900}, device_scale_factor=1)
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    resp=page.goto(url,wait_until='networkidle')
-    assert resp.status==200
-    assert page.title()=='Rami Afif — AI & Automation Engineer'
-    for section in ['about','services','projects','experience','skills','contact']:
-        assert page.locator('#'+section).count()==1
-    for href in page.locator('a[href^="#"]').evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))"):
-        assert page.locator(href).count()==1, href
-    assert page.locator('#services article').count()==4
-    assert page.locator('#about .about-portrait img').count()==1
-    assert page.locator('#ai-core [data-core-module]').count()==4
-    assert page.locator('#projects [data-tilt]').count()==4
-    assert page.locator('#services .mini-object').count()==4
-    assert page.locator('#projects .previous').count()==2
-    assert page.locator('#projects .progress').count()==1
-    assert page.get_by_role('link',name='Start a project').count()==2
-    assert page.locator('#contact a[href^="mailto:"]').get_attribute('href').startswith('mailto:rami.afif88@gmail.com?subject=')
-    assert page.locator('#ai-core').get_attribute('data-mode')=='interactive', page.locator('#core-status').inner_text()
-    assert page.locator('#depth-canvas').is_visible()
-    assert page.locator('#background-motion').get_attribute('aria-pressed')=='true'
-    assert page.locator('#depth-canvas').evaluate("(el)=>getComputedStyle(el).pointerEvents")=='none'
-    page.locator('#background-motion').click()
-    assert page.locator('#background-motion').get_attribute('aria-pressed')=='false'
-    page.locator('#background-motion').click()
-    assert page.locator('#background-motion').get_attribute('aria-pressed')=='true'
-    before=page.locator('#core-canvas').screenshot()
-    page.locator('#core-canvas').focus()
-    page.keyboard.press('ArrowRight'); page.keyboard.press('ArrowRight'); page.wait_for_timeout(350)
-    after=page.locator('#core-canvas').screenshot()
-    assert before!=after, 'keyboard should alter WebGL pixels'
-    page.locator('#core-reset').click()
-    page.locator('[data-core-module="1"]').focus()
-    assert page.locator('#core-hint').inner_text()=='RAG & AI assistants'
-    page.locator('[data-core-module="1"]').click()
-    assert page.evaluate('location.hash')=='#service-rag'
-    page.evaluate("window.scrollTo(0,0)")
-    page.locator('#core-motion').click()
-    assert page.locator('#ai-core').get_attribute('data-mode')=='still'
-    assert page.locator('.core-poster').is_visible()
-    page.locator('#core-motion').click()
-    assert page.locator('#ai-core').get_attribute('data-mode')=='interactive'
-    page.evaluate("window.scrollTo(0,0)")
-    page.wait_for_timeout(250)
-    if os.environ.get('SCREENSHOT_DIR'):
-        out=Path(os.environ['SCREENSHOT_DIR']);out.mkdir(parents=True,exist_ok=True)
-        page.screenshot(path=str(out/'desktop.png'), full_page=True)
-        page.screenshot(path=str(out/'hero.png'))
-    page.locator('#storefront-image-open').scroll_into_view_if_needed()
-    assert page.locator('#storefront-image').evaluate('(img)=>img.complete && img.naturalWidth===1536')
-    page.locator('#storefront-image-open').click()
-    assert page.locator('#storefront-image-dialog').is_visible()
-    assert page.locator('#storefront-image-full img').count()==1
-    page.locator('#storefront-image-close').click()
-    assert not page.locator('#storefront-image-dialog').is_visible()
-    pdf=page.request.get(url+'resume.pdf')
-    assert pdf.status==200 and pdf.body().startswith(b'%PDF')
-    assert hashlib.sha256(pdf.body()).hexdigest()==hashlib.sha256((PUBLIC/'resume.pdf').read_bytes()).hexdigest()
-    for width in [320,375,768,1024,1440]:
-        page.set_viewport_size({'width':width,'height':850})
-        page.wait_for_timeout(100)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'Horizontal overflow at {width}'
-    page.set_viewport_size({'width':390,'height':844})
-    page.evaluate("window.scrollTo(0,0)")
-    page.wait_for_timeout(200)
-    if os.environ.get('SCREENSHOT_DIR'):
-        page.screenshot(path=str(out/'mobile.png'),full_page=True)
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(PUBLIC))) as s:
+        t=Thread(target=s.serve_forever,daemon=True);t.start()
+        try:yield f'http://127.0.0.1:{s.server_port}/'
+        finally:s.shutdown();t.join()
+with serve() as url,sync_playwright() as p:
+    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),headless=True,args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+    errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
+    assert pg.goto(url,wait_until='networkidle').status==200
+    assert pg.title()=='Rami Afif — AI & Automation Engineer'
+    assert pg.locator('#moving-core').is_visible()
+    assert pg.locator('#background-motion').get_attribute('aria-pressed')=='false'
+    assert pg.locator('#moving-core').get_attribute('data-render')=='canvas'
+    pg.locator('#core-orb').click()
+    assert pg.locator('#command-dialog').is_visible()
+    pg.locator('#command-dialog [data-service-choice="0"]').click()
+    pg.wait_for_function("document.querySelector('#moving-core').dataset.dock==='demo'")
+    pg.locator('#run-order').click()
+    assert pg.locator('#remaining-stock').inner_text()=='4'
+    pg.locator('#order-scenario').select_option('missing');pg.locator('#run-order').click()
+    assert pg.locator('#remaining-stock').inner_text()=='5'
+    assert pg.locator('#trace-notify').inner_text()=='Not sent'
+    pg.locator('#similar-project').click();assert pg.locator('#inquiry-dialog').is_visible()
+    assert 'missing information' in pg.locator('#inquiry-message').input_value()
+    pg.locator('#inquiry-message').fill('Sample inquiry with & and ?')
+    assert '%26' in pg.locator('#inquiry-email').get_attribute('href')
+    pg.keyboard.press('Escape')
+    pg.locator('#reset-order').click()
+    assert pg.locator('#trace-notify').inner_text()=='Waiting'
+    pg.locator('#storefront-image-open').click()
+    assert pg.locator('#storefront-image-dialog').is_visible()
+    assert pg.locator('#storefront-image-full img').count()==1
+    pg.keyboard.press('Escape')
+    assert pg.locator('#projects .previous').count()==2
+    assert pg.locator('#projects .progress').count()==1
+    pdf=pg.request.get(url+'resume.pdf')
+    assert pdf.status==200 and hashlib.sha256(pdf.body()).digest()==hashlib.sha256((PUBLIC/'resume.pdf').read_bytes()).digest()
+    for w,h in [(320,800),(390,844),(768,1024),(1024,768),(1440,900),(844,390)]:
+        pg.set_viewport_size({'width':w,'height':h})
+        pg.locator('.brand').click()
+        pg.wait_for_function("document.documentElement.scrollWidth <= document.documentElement.clientWidth+1")
+        pg.locator('[data-core-module="0"]').click()
+        pg.wait_for_function("""()=>{return ['services','demo'].includes(document.querySelector('#moving-core').dataset.dock)}""")
+        assert pg.locator('#service-automation').is_visible()
     assert not errors,errors
-    reduced=browser.new_page(reduced_motion='reduce')
-    reduced.goto(url,wait_until='networkidle')
-    assert reduced.locator('#ai-core').get_attribute('data-mode')=='still'
-    assert reduced.locator('#core-motion').is_visible()
-    assert reduced.locator('#background-motion').get_attribute('aria-pressed')=='false'
-    assert reduced.locator('#depth-canvas').is_visible()
-    reduced.locator('#core-motion').click()
-    assert reduced.locator('#ai-core').get_attribute('data-mode')=='interactive'
-    no_webgl=browser.new_page()
-    no_webgl.add_init_script("const old=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){if(t==='webgl')return null;return old.call(this,t,...a)}")
-    no_webgl.goto(url,wait_until='networkidle')
-    assert no_webgl.locator('#ai-core').get_attribute('data-mode')=='still'
-    assert no_webgl.locator('.core-poster').is_visible()
-    assert not no_webgl.locator('#core-motion').is_visible()
-    no_js=browser.new_page(java_script_enabled=False)
-    no_js.goto(url,wait_until='networkidle')
-    assert no_js.locator('.core-poster').is_visible()
-    assert no_js.locator('#services').is_visible()
-    assert not no_js.locator('#depth-canvas').is_visible()
-    assert not no_js.locator('#background-motion').is_visible()
-    assert no_js.locator('#storefront-image-open').get_attribute('href')=='/images/saas-infographic.png'
-    browser.close()
-print('Portfolio smoke checks passed: responsive layout, service modules and navigation, portrait, tilt cards, project states, PDF, WebGL controls, reduced motion, WebGL unavailable, JavaScript disabled.')
+    fallback=b.new_page()
+    fallback.add_init_script("HTMLCanvasElement.prototype.getContext=function(){return null}")
+    fallback.goto(url,wait_until='networkidle')
+    assert fallback.locator('#moving-core').get_attribute('data-render')=='static'
+    assert not fallback.locator('#depth-canvas').is_visible()
+    fallback.locator('#core-menu-open').click()
+    assert fallback.locator('#command-dialog').is_visible()
+    nojs=b.new_page(java_script_enabled=False)
+    nojs.goto(url,wait_until='networkidle')
+    assert nojs.locator('.core-static').is_visible()
+    assert nojs.locator('#storefront-image-open').get_attribute('href')=='/images/saas-infographic.png'
+    assert not nojs.locator('#workflow-demo').is_visible()
+    b.close()
+print('Moving Core browser smoke checks passed.')

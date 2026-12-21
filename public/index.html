@@ -10,92 +10,88 @@
   <meta property="og:title" content="Rami Afif — AI &amp; Automation Engineer">
   <meta property="og:description" content="Building full-stack AI applications and reliable automation workflows. Explore selected projects, experience and AI engineering services.">
   <meta property="og:url" content="https://rami-afif-portfolio.vercel.app/">
-  <meta property="og:image" content="https://rami-afif-portfolio.vercel.app/images/profile.jpg">
+  <meta property="og:image" content="https://rami-afif-portfolio.vercel.app/assets/portrait.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a111a">
+  <meta name="theme-color" content="#060812">
   <link rel="canonical" href="https://rami-afif-portfolio.vercel.app/">
   <link rel="stylesheet" href="/assets/portfolio.css">
+  <link rel="stylesheet" href="/assets/moving-core.css">
   <script src="/assets/portfolio.js" defer></script>
-  <script src="/assets/background.js" defer></script>
+  <script src="/assets/core-art.js" defer></script>
+  <script src="/assets/moving-core.js" defer></script>
 </head>
 <body>
   <div class="depth-background" aria-hidden="true"><canvas id="depth-canvas" hidden></canvas></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="header">
     <div class="shell nav">
-      <a class="brand" href="#top" aria-label="Rami Afif, home"><span class="brandmark">RA<span>.</span></span><span class="brandname">RAMI AFIF</span></a>
+      <a class="brand" href="#top" aria-label="Rami Afif, home"><span class="brandmark">RA<span>.</span></span></a>
+      <div class="header-core-dock" data-core-dock="header" aria-hidden="true"></div>
       <nav aria-label="Main navigation">
-        <a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+        <a href="#services">Services</a><a href="#projects">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
       </nav>
-      <a class="nav-resume" href="/resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
+      <div class="nav-tools">
+        <button id="background-motion" aria-label="Pause motion" type="button" aria-pressed="false" hidden><span aria-hidden="true"></span></button>
+        <a class="nav-resume" href="/resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
+        <button id="core-menu-open" class="command-trigger" hidden type="button" aria-haspopup="dialog" aria-label="Explore services and Core controls"><i></i><i></i><i></i><i></i></button>
+      </div>
     </div>
   </header>
   <main id="main">
     <section class="shell hero" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><span class="signal"></span> AI &amp; Automation Engineer</p>
-        <h1 id="hero-title">Rami<br>Afif<span>.</span></h1>
-        <p class="hero-role">Building AI applications.<br><strong>Engineering reliable workflows.</strong></p>
-        <p class="hero-description">I design and build full-stack AI applications, automation workflows and API-driven systems, using AI coding tools to speed up implementation.</p>
+        <h1 id="hero-title">Rami Afif<span>.</span></h1>
+        <p class="hero-role">I build full-stack AI applications and automate the work between systems.</p>
         <div class="actions">
           <a class="button primary" href="#contact">Start a project <span aria-hidden="true">↗</span></a>
-          <a class="button secondary" href="#projects">View work <span aria-hidden="true">↘</span></a>
-          <a class="button secondary" href="/resume.pdf" download>Download résumé <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#projects">View work <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-links"><a href="https://github.com/afif103">GitHub ↗</a><a href="https://linkedin.com/in/rami-afif">LinkedIn ↗</a><span>Zamboanga City, PH</span></div>
       </div>
-      <figure class="core-card" id="ai-core" data-mode="still" aria-label="Interactive geometric AI Core">
-        <div class="core-frame">
-          <div class="core-top"><span class="core-label">INTERACTIVE AI CORE</span><span class="core-online"><span class="tiny-dot"></span> <span id="core-status">Still illustration</span></span></div>
-          <div class="core-stage" id="core-stage">
-            <img class="core-poster" src="/assets/core-poster.webp" width="1000" height="1000" alt="An original glowing geometric AI core with metallic orbiting rings and four service modules" fetchpriority="high">
-            <canvas class="core-canvas" id="core-canvas" aria-label="Explore the 3D AI Core with your pointer, or rotate it using the arrow keys. Use Home to reset." tabindex="0" hidden></canvas>
-            <div class="core-tooltip" id="core-tooltip" aria-hidden="true" hidden></div>
-          </div>
-          <div class="core-caption">
-            <div><span class="core-caption-label">EXPLORE CAPABILITIES</span><span id="core-hint">Select a service below</span></div>
-            <div class="core-controls">
-              <button id="core-motion" type="button" hidden aria-pressed="false">Enable 3D</button>
-              <button id="core-reset" type="button" hidden aria-label="Reset the 3D core view">Reset view</button>
-            </div>
-          </div>
-          <div class="core-links" aria-label="Explore services">
-            <a href="#service-automation" data-core-module="0"><span class="module-dot automation"></span>Automation</a>
-            <a href="#service-rag" data-core-module="1"><span class="module-dot rag"></span>RAG &amp; Agents</a>
-            <a href="#service-fullstack" data-core-module="2"><span class="module-dot fullstack"></span>Full-stack AI</a>
-            <a href="#service-api" data-core-module="3"><span class="module-dot api"></span>API Integration</a>
-          </div>
+      <figure class="core-card" id="ai-core" data-mode="still" aria-label="Interactive AI Core">
+        <div class="core-stage" id="core-stage" data-core-dock="hero">
+          <div class="core-static"><img class="core-poster" src="/assets/stellar.webp" width="620" height="620" alt="Glowing three-dimensional sphere of light filaments" fetchpriority="high"></div>
         </div>
+        <div class="core-links" aria-label="Explore services">
+          <a href="#service-automation" data-core-module="0"><span class="module-dot automation"></span>Automation</a>
+          <a href="#service-rag" data-core-module="1"><span class="module-dot rag"></span>RAG &amp; Agents</a>
+          <a href="#service-fullstack" data-core-module="2"><span class="module-dot fullstack"></span>Full-stack AI</a>
+          <a href="#service-api" data-core-module="3"><span class="module-dot api"></span>API Integration</a>
+        </div>
+        <figcaption class="core-caption"><span class="core-label">Interactive AI Core</span><span id="core-hint">Choose a service</span><button id="core-reset" hidden type="button" aria-label="Reset Core" title="Reset Core">↺</button></figcaption>
       </figure>
-      <div class="hero-stack"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>RAG</span><span>AI agents</span><span>PostgreSQL</span><button id="background-motion" type="button" aria-pressed="false" hidden>Enable background motion</button></div>
-    </section>
-    <section class="section shell about" id="about" aria-labelledby="about-title">
-      <div class="about-heading">
-        <p class="eyebrow">About me</p>
-        <h2 id="about-title">From requirements<br>to reliable systems.</h2>
-        <figure class="about-portrait tilt-card" data-tilt>
-          <div class="about-portrait-image"><img src="/assets/portrait.webp" width="900" height="1125" loading="lazy" alt="Approved semi-realistic portrait of Rami Afif"></div>
-          <figcaption><strong>Rami Afif</strong><span>AI &amp; Automation Engineer</span></figcaption>
-        </figure>
-      </div>
-      <div class="about-copy">
-        <p>I focus on Python, AI-assisted development and reliable API-driven workflows. My current contract work involves financial-data development, evidence validation and engineering review.</p>
-        <p>I bring an operations and software development background to planning, specifications, milestones, testing and implementation reviews. My personal projects include multi-tenant SaaS, RAG, agent workflows and local AI.</p>
-        <a class="text-link" href="#experience">View professional experience <span aria-hidden="true">↘</span></a>
-      </div>
+      <div class="hero-stack"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>LangGraph</span><span>PostgreSQL</span><span>AWS</span></div>
     </section>
     <section class="section shell" id="services" aria-labelledby="services-title">
-      <div class="section-head"><div><p class="eyebrow">Freelance &amp; project inquiries</p><h2 id="services-title">What I can help build.</h2></div><p>Tell me about the workflow or application you want to create. We can discuss the requirements, feasibility and scope before agreeing on a project.</p></div>
+      <div class="section-head"><div><p class="eyebrow">Services</p><h2 id="services-title">See how it works.</h2></div><span class="core-dock" data-core-dock="services" aria-hidden="true"></span><p>Pick a service and test a workflow with sample data. Each example runs in your browser.</p></div>
+      <div class="lab">
       <div class="service-grid">
-        <article class="service tilt-card" id="service-automation" data-tilt><div class="service-object automation" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>AI workflow automation</h3><p>Design API-driven workflows that connect data, AI and human review, with validation and error handling.</p></article>
-        <article class="service tilt-card" id="service-rag" data-tilt><div class="service-object rag" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>RAG &amp; AI assistants</h3><p>Build document ingestion, semantic search, retrieval-augmented assistants and agent workflows.</p></article>
-        <article class="service tilt-card" id="service-fullstack" data-tilt><div class="service-object fullstack" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>Full-stack AI applications</h3><p>Build web applications, dashboards and prototypes with Python, FastAPI, Next.js and databases.</p></article>
-        <article class="service tilt-card" id="service-api" data-tilt><div class="service-object api" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>API &amp; systems integration</h3><p>Connect existing services and data sources, define integration requirements, and test expected and failure paths.</p></article>
+        <article class="service tilt-card" id="service-automation"><h3>Workflow automation</h3><p>Design API-driven workflows that connect data, AI and human review, with validation and error handling.</p><button class="service-choice" type="button" data-service-choice="0" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>Workflow automation<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-rag"><h3>RAG &amp; AI assistants</h3><p>Build document ingestion, semantic search, retrieval-augmented assistants and agent workflows.</p><button class="service-choice" type="button" data-service-choice="1" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>RAG &amp; AI assistants<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-fullstack"><h3>Full-stack AI</h3><p>Build web applications, dashboards and prototypes with Python, FastAPI, Next.js and databases.</p><button class="service-choice" type="button" data-service-choice="2" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>Full-stack AI<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-api"><h3>API integration</h3><p>Connect existing services and data sources, define integration requirements, and test expected and failure paths.</p><button class="service-choice" type="button" data-service-choice="3" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>API integration<span class="go" aria-hidden="true">↗</span></button></article>
+      </div>
+      <section id="workflow-demo" class="workflow-demo" aria-labelledby="workflow-title" hidden>
+        <div class="workflow-heading"><div><p class="eyebrow">Sample data · Interactive demo</p><h3 id="workflow-title">Trace an order</h3></div><span class="core-dock demo-dock" data-core-dock="demo" aria-hidden="true"></span></div>
+        <p id="demo-summary"></p>
+        <div id="sample-document" hidden></div>
+        <div class="workflow-input"><label for="order-scenario">Sample order</label><select id="order-scenario"><option value="valid">Order one item</option><option value="missing">Quantity missing</option></select><button class="button primary" id="run-order" type="button">Run order</button></div>
+        <div class="inventory"><span><span id="before-title">Starting stock</span><strong id="start-value">5</strong></span><span><span id="after-title">Remaining stock</span><strong id="remaining-stock">5</strong></span></div>
+        <ol class="trace" aria-label="Workflow stages">
+          <li><span class="trace-light" aria-hidden="true"></span><strong>Receive</strong><small id="trace-receive">Waiting</small></li>
+          <li><span class="trace-light" aria-hidden="true"></span><strong>Validate</strong><small id="trace-validate">Waiting</small></li>
+          <li><span class="trace-light" aria-hidden="true"></span><strong>Update stock</strong><small id="trace-stock">Waiting</small></li>
+          <li><span class="trace-light" aria-hidden="true"></span><strong>Notify seller</strong><small id="trace-notify">Waiting</small></li>
+        </ol>
+        <div class="workflow-result" id="workflow-result" role="status" aria-live="polite"></div>
+        <div class="workflow-actions"><button class="text-link" id="reset-order" type="button">Reset simulation</button><button class="text-link" id="similar-project" type="button">Build something similar ↗</button></div>
+      </section>
       </div>
       <a class="text-link services-cta" href="#contact">Discuss your project ↗</a>
     </section>
     <section class="section shell" id="projects" aria-labelledby="projects-title">
-      <div class="section-head"><div><p class="eyebrow">Selected projects</p><h2 id="projects-title">What I've built.</h2></div><p>Personal projects, prototypes and previously deployed demos, with their current status stated clearly.</p></div>
+      <div class="section-head"><div><p class="eyebrow">Projects</p><h2 id="projects-title">Selected work.</h2></div><p>Explore the systems I’ve designed and built with AI coding tools.</p></div>
       <article class="project featured tilt-card" data-tilt>
         <figure class="featured-visual storefront-visual">
           <a class="storefront-image-link" id="storefront-image-open" href="/images/saas-infographic.png" target="_blank" rel="noopener" aria-label="View the original Storefront and POS project infographic at full size">
@@ -108,9 +104,9 @@
           <span class="status previous">Previously deployed · Not live</span>
           <h3>Multi-Tenant AI Storefront + POS SaaS</h3>
           <p>Designed and built a multi-tenant storefront and POS system, using AI coding tools to speed up implementation. Includes an AI dashboard assistant, buyer chat, automated orders, stock deduction and notifications, with row-level security and API tests.</p>
-          <p class="detail">Demo tested for about three months; previously deployed on AWS and Vercel.</p>
+          <p class="detail">Demo tested for about three months. Previously deployed on AWS and Vercel.</p>
           <div class="tags"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span></div>
-          <a class="text-link" href="https://github.com/afif103/ai-storefront-platform">View source on GitHub ↗</a>
+          <a class="text-link" href="https://github.com/afif103/ai-storefront-platform">View source on GitHub ↗</a><button class="service-choice" id="trace-entry" type="button" hidden>Try the order simulation ↘</button>
         </div>
       </article>
       <div class="project-grid">
@@ -133,8 +129,23 @@
         </article>
       </div>
     </section>
+    <section class="section shell about" id="about" aria-labelledby="about-title">
+      <div class="about-heading">
+        <p class="eyebrow">About me</p>
+        <h2 id="about-title">From requirements<br>to reliable systems.</h2>
+        <figure class="about-portrait tilt-card" data-tilt>
+          <div class="about-portrait-image"><img src="/assets/portrait.webp" width="900" height="1125" loading="lazy" alt="Semi-realistic portrait of Rami Afif"></div>
+          <figcaption><strong>Rami Afif</strong><span>AI &amp; Automation Engineer</span></figcaption>
+        </figure>
+      </div>
+      <div class="about-copy">
+        <p>I focus on Python, AI-assisted development and reliable API-driven workflows. My current contract work involves financial-data development, evidence validation and engineering review.</p>
+        <p>I bring an operations and software development background to planning, specifications, milestones, testing and implementation reviews. My personal projects include multi-tenant SaaS, RAG, agent workflows and local AI.</p>
+        <a class="text-link" href="#experience">View professional experience <span aria-hidden="true">↘</span></a>
+      </div>
+    </section>
     <section class="section shell" id="experience" aria-labelledby="experience-title">
-      <div class="section-head"><div><p class="eyebrow">Professional experience</p><h2 id="experience-title">My career journey.</h2></div><a class="text-link" href="/resume.pdf" download>Download full résumé ↓</a></div>
+      <div class="section-head"><div><p class="eyebrow">Career</p><h2 id="experience-title">Experience.</h2></div><a class="text-link" href="/resume.pdf" download>Download full résumé ↓</a></div>
       <div class="experience-list">
         <article class="experience"><span class="date">2026 – Present</span><div><h3>AI &amp; Automation Engineer</h3><p class="company">Trixicon Ltd. · Independent Contractor</p><ul><li>Building an AI-driven financial data-to-article pipeline with deterministic calculations, source checks and human review.</li><li>Directing AI-assisted Python financial research development and evidence validation for a client.</li><li>Specifying fail-closed validation, reviewing offline and negative-path tests, and translating requirements into specifications and acceptance criteria.</li><li>Delivered a delivery plan and feasibility brief covering data coverage, licensing, integrations and risks.</li></ul></div></article>
         <article class="experience"><span class="date">2024 – 2026</span><div><h3>Independent AI Engineer</h3><p class="company">Self-directed projects</p><p>Designed and built full-stack AI applications with Python, FastAPI and Next.js, including multi-tenant SaaS, RAG and agent workflows.</p></div></article>
@@ -154,15 +165,41 @@
       <div class="education"><h3>Education &amp; certifications</h3><div class="credential"><span>B.S. Computer Engineering · Universidad de Zamboanga</span><time>2009</time></div><div class="credential"><span>DataCamp: Python Programmer</span><time>2020</time></div><div class="credential"><span>Data Analytics · Refocus Digital Academy</span><time>2023</time></div><div class="credential"><a href="https://www.datacamp.com/certificate/AIEDA0016005866805">DataCamp: Associate AI Engineer for Developers ↗</a><time>2025</time></div></div>
     </section>
     <section class="shell contact" id="contact" aria-labelledby="contact-title">
-      <div><p class="eyebrow">Contact</p><h2 id="contact-title">Have a project in mind?</h2><p>Share what you want to build, your current workflow, constraints and target outcome. I welcome freelance project inquiries as well as AI engineering career opportunities.</p></div>
-      <div class="actions"><a class="button primary" href="mailto:rami.afif88@gmail.com?subject=Project%20inquiry&amp;body=Hi%20Rami%2C%0A%0AI%27d%20like%20to%20discuss%20a%20project.%0A%0AProject%20goal%3A%0ACurrent%20workflow%3A%0ATimeline%3A%0A%0AThanks!">Start a project ↗</a><a class="button secondary" href="https://linkedin.com/in/rami-afif">LinkedIn ↗</a><a class="button secondary" href="https://github.com/afif103">GitHub ↗</a></div>
+      <div><p class="eyebrow">Contact</p><h2 id="contact-title">What should we build?</h2><p>Tell me what takes time today, which tools you use and what you want to improve. I welcome freelance projects and AI engineering opportunities.</p>
+      <div class="actions"><button class="button primary" id="draft-inquiry" hidden type="button">Start a project ↗</button><a class="text-link" href="mailto:rami.afif88@gmail.com?subject=Project%20inquiry">rami.afif88@gmail.com</a></div></div>
+      <span class="core-dock contact-dock" data-core-dock="contact" aria-hidden="true"></span>
     </section>
   </main>
+  <div class="rail-core-dock" data-core-dock="rail" aria-hidden="true"></div>
+  <div class="moving-core" id="moving-core" hidden data-dock="hero">
+    <button id="core-orb" class="core-orb" type="button" aria-label="Explore services with the AI Core" aria-haspopup="dialog">
+      <canvas id="core-canvas" aria-hidden="true"></canvas><span class="orb-poster" aria-hidden="true"></span>
+    </button>
+  </div>
+  <dialog id="command-dialog" class="command-dialog" aria-labelledby="command-title">
+    <div class="command-head"><div><p class="eyebrow">Interactive AI Core</p><h2 id="command-title">What would you like to explore?</h2></div><button type="button" class="dialog-close" data-close="command-dialog" aria-label="Close exploration menu" autofocus>×</button></div>
+    <div class="command-grid">
+      <button type="button" data-service-choice="0"><span class="module-dot automation"></span><strong>Workflow automation</strong><small>Try the order simulation</small></button>
+      <button type="button" data-service-choice="1"><span class="module-dot rag"></span><strong>RAG &amp; AI assistants</strong><small>Find evidence in a sample policy</small></button>
+      <button type="button" data-service-choice="2"><span class="module-dot fullstack"></span><strong>Full-stack AI applications</strong><small>Test two views of a product</small></button>
+      <button type="button" data-service-choice="3"><span class="module-dot api"></span><strong>API integration</strong><small>Try a duplicate webhook</small></button>
+    </div>
+    <div class="command-footer"><a href="#contact" data-menu-link>Contact</a><a href="#projects" data-menu-link>Selected projects ↗</a><a href="/resume.pdf" download>Résumé ↓</a><button id="core-visibility" type="button" aria-pressed="false">Hide floating Core</button><button id="core-home" type="button">Reset Core</button></div>
+  </dialog>
+  <dialog id="inquiry-dialog" class="command-dialog inquiry-dialog" aria-labelledby="inquiry-title">
+    <div class="command-head"><div><p class="eyebrow">Project inquiry</p><h2 id="inquiry-title">Let's build something.</h2></div><button type="button" class="dialog-close" data-close="inquiry-dialog" aria-label="Close project inquiry" autofocus>×</button></div>
+    <p>Describe your project. Review and edit the message before opening your email app.</p>
+    <label for="inquiry-message">Your message</label>
+    <textarea id="inquiry-message" rows="8" spellcheck="true"></textarea>
+    <p class="inquiry-note">Your draft stays in this tab until you open your email app or copy it. Nothing is submitted automatically.</p>
+    <div class="actions"><a id="inquiry-email" class="button primary" href="mailto:rami.afif88@gmail.com">Open email draft ↗</a><button class="button secondary" id="copy-inquiry" type="button">Copy message</button></div>
+    <p class="inquiry-note"><a href="mailto:rami.afif88@gmail.com">rami.afif88@gmail.com</a> <span id="copy-result" role="status"></span></p>
+  </dialog>
   <dialog class="project-image-dialog" id="storefront-image-dialog" aria-labelledby="storefront-image-title">
     <div class="project-dialog-head"><h2 id="storefront-image-title">Storefront + POS SaaS</h2><button type="button" id="storefront-image-close" autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div id="storefront-image-full" class="project-dialog-image"></div>
     <p>Original project infographic · Illustrative features and interface, not a live demo.</p>
   </dialog>
-  <footer class="shell footer"><span>© Rami Afif</span><span>Interactive 3D portfolio · <a href="#top">Back to top ↑</a></span></footer>
+  <footer class="shell footer"><span>© Rami Afif</span><span><a href="https://linkedin.com/in/rami-afif">LinkedIn</a> · <a href="https://github.com/afif103">GitHub</a> · <a href="#top">Back to top ↑</a></span></footer>
 </body>
 </html>

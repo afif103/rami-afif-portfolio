@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>Portfolio check</title><pre id="results">Testing…
+</pre>
+<script>
+(async()=>{
+ const out=document.querySelector('#results'), wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(const [w,h,path='index'] of [[320,800],[390,844],[768,1024],[820,1180],[1001,720],[1024,768],[1440,900],[844,390],[390,844,'fallback'],[1440,900,'reduced'],[390,844,'offline'],[390,844,'nojs']]){
+  const f=document.createElement('iframe'); f.width=w; f.height=h;f.style='border:0;position:absolute;top:200px;left:0;transform-origin:0 0;transform:scale(.45)';
+  if(path==='nojs')f.sandbox='allow-same-origin';
+  const failures=[],test=(c,m)=>{if(!c)failures.push(m)};
+  try{
+   f.src='/'+(path==='nojs'?'index':path)+'.html';
+   await new Promise(r=>{f.onload=r;document.body.append(f)});
+   const d=f.contentDocument,v=f.contentWindow,$=s=>d.querySelector(s), click=s=>$(s).click();
+   await d.fonts.ready;await wait(100);
+   const fits=()=>d.documentElement.scrollWidth<=w+1;
+   test(fits(),'overflow '+d.documentElement.scrollWidth);
+   for(const a of d.querySelectorAll('.header a,.header button:not([hidden]),.hero .actions a')){
+     const r=a.getBoundingClientRect();test(r.left>=0&&r.right<=d.documentElement.clientWidth+1,'clip '+(a.id||a.textContent));
+   }
+   if(path==='nojs'){test(v.getComputedStyle($('.core-static')).visibility==='visible'&&$('#workflow-demo').hidden,'no JS')}
+   else{
+    const host=$('#moving-core'),motion=$('#background-motion');
+    test(host.dataset.render===(path==='fallback'?'static':'canvas'),'render');
+    if(path==='reduced')test(motion.getAttribute('aria-pressed')==='false','auto pause');
+    if(motion.getAttribute('aria-pressed')==='true')click('#background-motion');
+    const dock=()=>host.dataset.dock;
+    async function until(check){
+      const end=performance.now()+1850;
+      while(!check()&&performance.now()<end)await wait(30);
+    }
+    if(h>=768)test(dock()==='hero','hero '+dock());
+    for(const a of d.querySelectorAll('[data-core-module]')){
+     const r=a.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+     if(y<h)test(a.contains(d.elementFromPoint(x,y)),'hit '+a.textContent);
+    }
+    click('#core-menu-open');test($('#command-dialog').open,'open');click('#core-visibility');test(host.hidden,'hide');click('#core-visibility');click('[data-close=command-dialog]');
+    for(let i=0;i<4;i++){
+     click('[data-core-module="'+i+'"]');await wait(55);
+     await until(()=>['services','demo'].includes(dock()));test(['services','demo'].includes(dock()),'demo '+i+' '+dock());
+     test($('#workflow-demo').dataset.example===String(i),'choose');
+     for(const key of ['valid','missing']){
+      const input=$('#order-scenario');input.value=key;input.dispatchEvent(new v.Event('change'));click('#run-order');
+      test($('#remaining-stock').textContent===String((key==='valid'?[4,1,0,1]:[5,0,1,1])[i]),'result '+i+key);
+      test(fits(),'demo overflow');
+     }
+     click('#similar-project');test($('#inquiry-dialog').open&&$('#inquiry-message').value.includes('Hi Rami'),'draft');click('[data-close=inquiry-dialog]');
+     click('#reset-order');test($('#workflow-demo').dataset.result==='idle','reset');
+    }
+    click('#storefront-image-open');test($('#storefront-image-dialog').open,'image');click('#storefront-image-close');
+    for(const key of ['projects','about','experience','contact']){
+      const section=$('#'+key);section.scrollIntoView({behavior:'instant'});await wait(55);
+      test(fits(),key+' overflow');
+      if(key==='contact'){
+       await until(()=>dock()==='contact');
+       const box=$('.contact-dock').getBoundingClientRect(),actual=host.getBoundingClientRect();
+       test(dock()==='contact','contact '+dock()+' y='+box.top+'..'+box.bottom);
+       test(Math.abs(box.x-actual.x)<2&&Math.abs(box.y-actual.y)<2,'position');
+      }
+    }
+    click('#core-reset');await wait(80);test(!host.hidden,'reset core');
+   }
+  }catch(e){failures.push(e.message)}
+  f.remove();out.textContent+=path+' '+w+'×'+h+' '+(failures.join(', ')||'PASS')+'\n';
+ }out.textContent+='Done';
+})();
+</script>
