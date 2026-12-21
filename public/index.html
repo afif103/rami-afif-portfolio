@@ -1,894 +1,168 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="xurAtmG36zchDO4INT5oV70tfp2dXx5fzAYWTL4Ix2c" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Rami Afif — Full-Stack AI Engineer building production-style AI and SaaS systems with FastAPI, Next.js, PostgreSQL, Redis, and LLM workflows. Shipped a multi-tenant Storefront + POS SaaS and a full-stack AI platform."/>
-  <meta name="author" content="Rami Afif"/>
-  <title>Rami Afif — Full-Stack AI Engineer | AI + SaaS Systems</title>
-  
-  <meta property="og:type" content="website"/>
-  <meta property="og:title" content="Rami Afif — Full-Stack AI Engineer"/>
-  <meta property="og:description" content="Full-Stack AI Engineer building production-style AI + SaaS systems — FastAPI · Next.js · PostgreSQL · AWS. 2 full-stack platforms + AI demo apps."/>
-  <meta property="og:url" content="https://rami-afif-portfolio.vercel.app"/>
-  <meta property="og:image" content="https://rami-afif-portfolio.vercel.app/images/profile.jpg"/>
-
-  <meta name="twitter:card" content="summary"/>
-  <meta name="twitter:title" content="Rami Afif — Full-Stack AI Engineer"/>
-  <meta name="twitter:description" content="Building production-style AI + SaaS systems — FastAPI · Next.js · PostgreSQL · AWS. 2 full-stack platforms + AI demo apps."/>
-  <meta name="twitter:image" content="https://rami-afif-portfolio.vercel.app/images/profile.jpg"/>
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-
-  <style>
-    
-    /* Prevent horizontal scroll on ALL devices */
-    html, body {
-      overflow-x: hidden;
-      max-width: 100vw;
-    }
-    * {
-      box-sizing: border-box;
-    }
-    img {
-      max-width: 100%;
-      height: auto;
-    }
-        :root {
-      --bg-primary: #0a0e27;
-      --bg-secondary: #12162e;
-      --bg-card: #1a1f3a;
-      --text-primary: #e8eaf0;
-      --text-secondary: #a0a8c0;
-      --accent-cyan: #06b6d4;
-      --accent-purple: #8b5cf6;
-      --border: rgba(255,255,255,0.1);
-      --shadow: rgba(0,0,0,0.3);
-    }
-    [data-theme="light"] {
-      --bg-primary: #f8fafc;
-      --bg-secondary: #fff;
-      --bg-card: #fff;
-      --text-primary: #1e293b;
-      --text-secondary: #64748b;
-      --border: rgba(0,0,0,0.08);
-      --shadow: rgba(0,0,0,0.08);
-    }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { overflow-x:hidden; font-family:'Inter',sans-serif; background:var(--bg-primary); color:var(--text-primary); line-height:1.6; transition:all 0.3s; overflow-x:hidden; }
-    .bg-animation { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; opacity:0.03; }
-    .bg-animation::before, .bg-animation::after { content:''; position:absolute; width:600px; height:600px; border-radius:50%; filter:blur(80px); animation:float 20s infinite ease-in-out; }
-    .bg-animation::before { background:#3b82f6; top:-200px; left:-200px; }
-    .bg-animation::after { background:var(--accent-purple); bottom:-200px; right:-200px; animation-delay:10s; }
-    @keyframes float { 0%,100% { transform:translate(0,0) scale(1); } 50% { transform:translate(50px,50px) scale(1.1); } }
-    nav { position:fixed; top:0; width:100%; background:rgba(10,14,39,0.8); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); z-index:1000; padding:1rem 0; }
-    [data-theme="light"] nav { background:rgba(248,250,252,0.9); }
-    nav .container { max-width:1200px; margin:0 auto; padding:0 2rem; display:flex; justify-content:space-between; align-items:center; }
-    nav .logo { font-size:1.5rem; font-weight:800; background:linear-gradient(135deg,#06b6d4,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    nav .nav-links { display:flex; gap:2rem; align-items:center; }
-    nav a { color:var(--text-secondary); text-decoration:none; font-weight:500; transition:color 0.3s; font-size:0.95rem; }
-    nav a:hover { color:var(--accent-cyan); }
-    .theme-toggle { background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary); font-size:1.2rem; cursor:pointer; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; transition:all 0.3s; }
-    .theme-toggle:hover { transform:scale(1.1); border-color:var(--accent-cyan); }
-    .hero { margin-top:80px; padding:120px 2rem 80px; text-align:center; }
-    .hero h1 { font-size:4.5rem; font-weight:800; margin-bottom:1rem; line-height:1.1; background:linear-gradient(135deg,var(--accent-cyan),#3b82f6,var(--accent-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:fadeInUp 0.8s; }
-    .hero .subtitle { font-size:1.5rem; color:var(--text-secondary); margin-bottom:2rem; font-weight:500; animation:fadeInUp 0.8s 0.2s both; }
-    .hero .description { font-size:1.15rem; color:var(--text-secondary); max-width:700px; margin:0 auto 2.5rem; line-height:1.7; animation:fadeInUp 0.8s 0.4s both; }
-    .hero-stats { display:flex; justify-content:center; gap:3rem; margin-bottom:3rem; animation:fadeInUp 0.8s 0.6s both; }
-    .stat { text-align:center; }
-    .stat-number { font-size:2.5rem; font-weight:800; background:linear-gradient(135deg,#06b6d4,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:block; }
-    .stat-label { color:var(--text-secondary); font-size:0.95rem; font-weight:500; }
-    .cta-buttons { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center; animation:fadeInUp 0.8s 0.8s both; }
-    .btn { padding:1rem 2.5rem; border-radius:12px; font-weight:600; font-size:1rem; cursor:pointer; transition:all 0.3s; text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; border:none; }
-    .btn-primary { background:linear-gradient(135deg,#06b6d4,#3b82f6); color:#fff; box-shadow:0 10px 30px rgba(59,130,246,0.3); }
-    .btn-primary:hover { transform:translateY(-3px); box-shadow:0 15px 40px rgba(59,130,246,0.4); }
-    .btn-secondary { background:var(--bg-card); color:var(--text-primary); border:1px solid var(--border); }
-    .btn-secondary:hover { background:var(--bg-secondary); transform:translateY(-3px); }
-    @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
-    .container { max-width:1200px; margin:0 auto; padding:0 2rem; overflow-x:hidden; }
-    section { padding:80px 0; }
-    .section-header { text-align:center; margin-bottom:4rem; }
-    .section-title { font-size:3rem; font-weight:800; margin-bottom:1rem; }
-    .section-subtitle { font-size:1.15rem; color:var(--text-secondary); max-width:600px; margin:0 auto; }
-    .featured-project { background:var(--bg-card); border-radius:24px; overflow:hidden; border:1px solid var(--border); box-shadow:0 20px 60px var(--shadow); margin-bottom:4rem; position:relative; }
-    .featured-project::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#06b6d4,#3b82f6); }
-    .featured-badge { position:absolute; top:2rem; right:2rem; background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; padding:0.5rem 1.5rem; border-radius:50px; font-weight:700; font-size:0.85rem; z-index:10; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
-    .featured-content { padding:3rem; }
-    .featured-title { font-size:2.5rem; font-weight:800; margin-bottom:1rem; }
-    .featured-tagline { font-size:1.25rem; color:var(--accent-cyan); font-weight:600; margin-bottom:2rem; }
-    .featured-description { color:var(--text-secondary); line-height:1.8; margin-bottom:2rem; font-size:1.05rem; }
-    .feature-grid { display:grid; grid-template-columns:1fr; gap:1.5rem; margin-bottom:2rem; }
-    .feature-item { background:var(--bg-secondary); padding:1.5rem; border-radius:12px; border:1px solid var(--border); }
-    .feature-item i { font-size:1.5rem; color:var(--accent-cyan); margin-bottom:0.75rem; display:block; }
-    .feature-item h4 { font-size:1.1rem; margin-bottom:0.5rem; }
-    .feature-item p { font-size:0.9rem; color:var(--text-secondary); line-height:1.6; }
-    .tech-tags { display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:2rem; }
-    .tech-tag { background:var(--bg-secondary); color:var(--accent-cyan); padding:0.5rem 1rem; border-radius:8px; font-size:0.85rem; font-weight:600; border:1px solid var(--border); }
-    .featured-links { display:flex; gap:1rem; }
-    .featured-links .btn { flex:1; justify-content:center; }
-    .projects-grid { display:grid; grid-template-columns:1fr; gap:2rem; }
-    .project-card { background:var(--bg-card); border-radius:16px; overflow:hidden; border:1px solid var(--border); transition:all 0.3s; cursor:pointer; }
-    .project-card:hover { transform:translateY(-8px); box-shadow:0 20px 40px var(--shadow); border-color:var(--accent-cyan); }
-    .project-image { width:100%; height:200px; object-fit:cover; border-bottom:1px solid var(--border); }
-    .project-content { padding:1.75rem; }
-    .project-title { font-size:1.25rem; font-weight:700; margin-bottom:0.5rem; }
-    .project-date { font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem; }
-    .project-description { color:var(--text-secondary); margin-bottom:1.25rem; line-height:1.6; font-size:0.95rem; }
-    .project-tech { font-size:0.85rem; color:var(--text-secondary); margin-bottom:1.25rem; line-height:1.6; }
-    .project-tech strong { color:var(--text-primary); font-weight:600; }
-    .project-links { display:flex; gap:0.75rem; }
-    .project-link { flex:1; padding:0.75rem; background:var(--bg-secondary); border:1px solid var(--border); border-radius:8px; text-align:center; color:var(--text-primary); text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.3s; display:flex; align-items:center; justify-content:center; gap:0.5rem; }
-    .project-link:hover { background:var(--accent-cyan); color:#fff; border-color:var(--accent-cyan); }
-    footer { background:var(--bg-secondary); border-top:1px solid var(--border); padding:3rem 0; margin-top:4rem; }
-    .footer-content { display:grid; grid-template-columns:1fr; gap:3rem; margin-bottom:2rem; }
-    .footer-section h3 { font-size:1.25rem; margin-bottom:1rem; }
-    .footer-section p, .footer-section a { color:var(--text-secondary); text-decoration:none; display:block; margin-bottom:0.5rem; transition:color 0.3s; }
-    .footer-section a:hover { color:var(--accent-cyan); }
-    .social-links { display:flex; gap:1rem; margin-top:1rem; }
-    .social-link { width:40px; height:40px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--text-primary); transition:all 0.3s; text-decoration:none; }
-    .social-link:hover { background:var(--accent-cyan); color:#fff; border-color:var(--accent-cyan); transform:translateY(-3px); }
-    .footer-bottom { text-align:center; padding-top:2rem; border-top:1px solid var(--border); color:var(--text-secondary); font-size:0.9rem; }
-    /* Responsive Design - Mobile First - Strict Single Column */
-    
-    /* Force Single Column on ALL Mobile Devices (below 768px) */
-    @media (max-width: 767px) {
-      .feature-grid,
-      .projects-grid,
-      .footer-content {
-        grid-template-columns: 1fr !important;
-      }
-      /* About section grids */
-      #about > .container > div:first-of-type,
-      #about > .container > div:last-of-type,
-      #about > .container > div:last-of-type + div > div {
-        grid-template-columns: 1fr !important;
-      }
-    }
-    
-    @media (max-width: 480px) {
-      nav .container { padding:0 1rem; }
-      nav .logo { font-size:1.2rem; }
-      nav .nav-links a:not(.theme-toggle) { display:none; }
-      .theme-toggle { width:44px; height:44px; }
-      .hero { margin-top:60px; padding:60px 1rem 40px; }
-      .hero h1 { font-size:2rem !important; line-height:1.2; }
-      .hero .subtitle { font-size:1rem !important; }
-      .hero .description { font-size:0.9rem !important; line-height:1.7; }
-      .hero-stats { flex-direction:column !important; gap:1.5rem !important; }
-      .stat-number { font-size:2rem !important; }
-      .cta-buttons { flex-direction:column; width:100%; }
-      .cta-buttons .btn { width:100%; }
-      .container { padding:0 1rem !important; }
-      section { padding:40px 0 !important; }
-      .section-title { font-size:1.75rem !important; }
-      .section-subtitle { font-size:0.95rem !important; line-height:1.7; }
-      .featured-content { padding:1.5rem !important; }
-      .featured-title { font-size:1.5rem !important; }
-      .featured-description { font-size:0.9rem !important; line-height:1.7; }
-      .feature-grid { grid-template-columns:1fr !important; }
-      .tech-tag { padding:0.4rem 0.8rem !important; font-size:0.75rem !important; }
-      .featured-links { flex-direction:column; }
-      .projects-grid { grid-template-columns:1fr !important; }
-      .project-description { font-size:0.85rem !important; line-height:1.7; }
-      .project-links { flex-direction:column; }
-      footer { padding:2rem 0 !important; }
-      .footer-content { grid-template-columns:1fr !important; }
-      #about > .container > div:first-of-type { grid-template-columns:1fr !important; }
-      #about > .container > div:first-of-type > div:first-child > div:first-child { width:200px !important; height:200px !important; }
-      #about > .container > div:last-of-type { grid-template-columns:1fr !important; }
-      #about > .container > div:last-of-type + div > div { grid-template-columns:1fr !important; }
-      /* Fix inline styled grids - force single column */
-      #about .container > div[style*="grid-template-columns:300px"] {
-        grid-template-columns: 1fr !important;
-        gap: 2rem !important;
-      }
-      #about .container > div[style*="grid-template-columns:1fr 1fr"] {
-        grid-template-columns: 1fr !important;
-        gap: 2rem !important;
-      }
-      /* Make profile image container responsive */
-      #about div[style*="width:280px"] {
-        max-width: 200px !important;
-        width: 100% !important;
-        height: auto !important;
-        margin: 0 auto 1rem !important;
-      }
-      /* Prevent any element from causing horizontal scroll */
-      * {
-        max-width: 100%;
-      }
-      img {
-        max-width: 100%;
-        height: auto;
-      }
-      /* Make sure sections don't overflow */
-      section {
-        overflow-x: hidden;
-      }
-        }
-    
-    @media (min-width: 481px) and (max-width: 767px) {
-      nav .nav-links a:not(.theme-toggle) { display:none; }
-      .hero { padding:80px 1.5rem 60px; }
-      .hero h1 { font-size:2.5rem !important; }
-      .section-title { font-size:2.25rem !important; }
-      #about > .container > div:first-of-type { grid-template-columns:1fr !important; }
-      #about > .container > div:last-of-type { grid-template-columns:1fr !important; }
-      #about > .container > div:last-of-type + div > div { grid-template-columns:1fr !important; }
-      .projects-grid { grid-template-columns:1fr !important; }
-      .footer-content { grid-template-columns:1fr !important; }
-    }
-    
-    @media (min-width: 768px) and (max-width: 1024px) {
-      .hero h1 { font-size:3.5rem !important; }
-      .section-title { font-size:2.5rem !important; }
-      #about > .container > div:last-of-type { grid-template-columns:1fr !important; }
-      .projects-grid { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)) !important; }
-    }
-    
-    @media (max-height: 500px) and (orientation: landscape) {
-      .hero { padding:60px 2rem 40px !important; }
-      .hero h1 { font-size:2.5rem !important; }
-    }
-    
-    
-    
-    /* Desktop - Restore Multi-Column Grids */
-    @media (min-width: 1025px) {
-      .feature-grid {
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      }
-      .projects-grid {
-        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      }
-      .footer-content {
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      }
-      #about > .container > div:last-of-type + div > div {
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      }
-    }
-    
-    /* --- Added: hero highlights, SaaS featured mock, skill tags --- */
-    .hero-highlights { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem; margin-bottom:3rem; animation:fadeInUp 0.8s 0.6s both; }
-    .hl-pill { display:inline-flex; align-items:center; gap:0.5rem; background:var(--bg-card); border:1px solid var(--border); color:var(--text-primary); padding:0.6rem 1.2rem; border-radius:50px; font-weight:600; font-size:0.95rem; }
-    .hl-pill i { color:var(--accent-cyan); }
-    .featured-note { font-size:0.8rem; color:var(--text-secondary); margin-top:0.85rem; display:flex; align-items:center; gap:0.4rem; }
-    .skills-grid { display:grid; grid-template-columns:1fr; gap:1.75rem 2rem; }
-    .skill-group h4 { font-size:1.05rem; margin-bottom:0.85rem; color:var(--accent-cyan); }
-    .skill-tags { display:flex; flex-wrap:wrap; gap:0.6rem; }
-    .skill-tag { background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border); padding:0.45rem 0.9rem; border-radius:8px; font-size:0.85rem; font-weight:500; transition:all 0.2s; }
-    .skill-tag:hover { border-color:var(--accent-cyan); color:var(--accent-cyan); }
-    /* SaaS featured project infographic */
-    .featured-image { display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--border); margin-bottom:2rem; box-shadow:0 10px 30px var(--shadow); }
-    @media (min-width:600px) { .skills-grid { grid-template-columns:1fr 1fr; } }
-    @media (min-width:1025px) { .skills-grid { grid-template-columns:repeat(4,1fr); } }
-
-    html { scroll-behavior:smooth; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="google-site-verification" content="xurAtmG36zchDO4INT5oV70tfp2dXx5fzAYWTL4Ix2c">
+  <title>Rami Afif — AI &amp; Automation Engineer</title>
+  <meta name="description" content="Rami Afif, AI &amp; Automation Engineer (full-stack AI). Python, AI workflows, RAG, and full-stack applications. Based in Zamboanga City, Philippines. Freelance AI engineering and automation project inquiries.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rami Afif — AI &amp; Automation Engineer">
+  <meta property="og:description" content="Building full-stack AI applications and reliable automation workflows. Explore selected projects, experience and AI engineering services.">
+  <meta property="og:url" content="https://rami-afif-portfolio.vercel.app/">
+  <meta property="og:image" content="https://rami-afif-portfolio.vercel.app/images/profile.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a111a">
+  <link rel="canonical" href="https://rami-afif-portfolio.vercel.app/">
+  <link rel="stylesheet" href="/assets/portfolio.css">
+  <script src="/assets/portfolio.js" defer></script>
+  <script src="/assets/background.js" defer></script>
 </head>
-<body data-theme="dark">
-  <div class="bg-animation"></div>
-
-  <nav>
-    <div class="container">
-      <div class="logo">Rami Afif</div>
-      <div class="nav-links">
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark and light theme"><i class="fas fa-sun"></i></button>
-      </div>
+<body>
+  <div class="depth-background" aria-hidden="true"><canvas id="depth-canvas" hidden></canvas></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="Rami Afif, home"><span class="brandmark">RA<span>.</span></span><span class="brandname">RAMI AFIF</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+      </nav>
+      <a class="nav-resume" href="/resume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
     </div>
-  </nav>
-
-  <section class="hero">
-    <div class="container">
-      <h1>Full-Stack AI Engineer</h1>
-      <p class="subtitle">Building production-style AI + SaaS systems with FastAPI, Next.js, PostgreSQL, and LLM workflows — shipped as deployed MVPs.</p>
-      <p class="description">
-        I'm Rami Afif. I design and build AI and SaaS products end-to-end — from FastAPI / PostgreSQL
-        backends to Next.js / TypeScript frontends — and ship them as deployed, clickable MVPs. Recent
-        work includes a multi-tenant Storefront + POS SaaS and a full-stack AI productivity platform,
-        alongside a set of focused AI demo apps.
-      </p>
-      <div class="hero-highlights">
-        <span class="hl-pill"><i class="fas fa-layer-group"></i> 2 Full-Stack Platforms</span>
-        <span class="hl-pill"><i class="fas fa-robot"></i> AI + SaaS Portfolio</span>
-        <span class="hl-pill"><i class="fas fa-cloud"></i> FastAPI · Next.js · AWS</span>
+  </header>
+  <main id="main">
+    <section class="shell hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal"></span> AI &amp; Automation Engineer</p>
+        <h1 id="hero-title">Rami<br>Afif<span>.</span></h1>
+        <p class="hero-role">Building AI applications.<br><strong>Engineering reliable workflows.</strong></p>
+        <p class="hero-description">I design and build full-stack AI applications, automation workflows and API-driven systems, using AI coding tools to speed up implementation.</p>
+        <div class="actions">
+          <a class="button primary" href="#contact">Start a project <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#projects">View work <span aria-hidden="true">↘</span></a>
+          <a class="button secondary" href="/resume.pdf" download>Download résumé <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-links"><a href="https://github.com/afif103">GitHub ↗</a><a href="https://linkedin.com/in/rami-afif">LinkedIn ↗</a><span>Zamboanga City, PH</span></div>
       </div>
-      <div class="cta-buttons">
-        <a href="#projects" class="btn btn-primary"><i class="fas fa-rocket"></i> View Projects</a>
-        <a href="/resume.pdf" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fas fa-file-pdf"></i> View Resume</a>
-        <a href="https://github.com/afif103" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fab fa-github"></i> GitHub</a>
-        <a href="#contact" class="btn btn-secondary"><i class="fas fa-envelope"></i> Contact Me</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="about" style="background:var(--bg-secondary)">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">About Me</h2>
-        <p class="section-subtitle">A developer who never stopped coding—from enterprise systems to AI platforms</p>
-      </div>
-      
-      <div style="display:grid;grid-template-columns:300px 1fr;gap:3rem;align-items:start;margin-bottom:3rem">
-        <div style="text-align:center">
-          <div style="max-width:280px;width:100%;height:auto;aspect-ratio:1;border-radius:20px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;border:4px solid var(--border);overflow:hidden">
-            <img src="/images/profile.jpg" alt="Rami Afif" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-            <div style="display:none;flex-direction:column;align-items:center;justify-content:center;color:white;font-size:4rem;font-weight:800">
-              <i class="fas fa-user-circle" style="font-size:6rem;margin-bottom:1rem"></i>
-              <span style="font-size:1.5rem">RA</span>
+      <figure class="core-card" id="ai-core" data-mode="still" aria-label="Interactive geometric AI Core">
+        <div class="core-frame">
+          <div class="core-top"><span class="core-label">INTERACTIVE AI CORE</span><span class="core-online"><span class="tiny-dot"></span> <span id="core-status">Still illustration</span></span></div>
+          <div class="core-stage" id="core-stage">
+            <img class="core-poster" src="/assets/core-poster.webp" width="1000" height="1000" alt="An original glowing geometric AI core with metallic orbiting rings and four service modules" fetchpriority="high">
+            <canvas class="core-canvas" id="core-canvas" aria-label="Explore the 3D AI Core with your pointer, or rotate it using the arrow keys. Use Home to reset." tabindex="0" hidden></canvas>
+            <div class="core-tooltip" id="core-tooltip" aria-hidden="true" hidden></div>
+          </div>
+          <div class="core-caption">
+            <div><span class="core-caption-label">EXPLORE CAPABILITIES</span><span id="core-hint">Select a service below</span></div>
+            <div class="core-controls">
+              <button id="core-motion" type="button" hidden aria-pressed="false">Enable 3D</button>
+              <button id="core-reset" type="button" hidden aria-label="Reset the 3D core view">Reset view</button>
             </div>
           </div>
-          <h3 style="font-size:1.5rem;margin-bottom:0.5rem;color:var(--text-primary)">Rami Afif</h3>
-          <p style="color:var(--accent-cyan);font-weight:600;margin-bottom:1rem">Full-Stack AI Engineer</p>
-
-          <a href="https://www.datacamp.com/certificate/AIEDA0016005866805" target="_blank" style="display:block;padding:1rem;background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(139,92,246,0.15));border:2px solid var(--accent-cyan);border-radius:12px;text-decoration:none;margin-bottom:1.5rem;transition:all 0.3s" onmouseover="this.style.transform='scale(1.05)';this.style.borderColor='#3b82f6'" onmouseout="this.style.transform='scale(1)';this.style.borderColor='var(--accent-cyan)'">
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem">
-              <i class="fas fa-certificate" style="font-size:1.5rem;color:var(--accent-cyan)"></i>
-              <div style="text-align:left">
-                <div style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Certified</div>
-                <div style="font-size:0.95rem;color:var(--text-primary);font-weight:700">Associate AI Engineer</div>
-              </div>
-            </div>
-            <div style="font-size:0.8rem;color:var(--text-secondary);display:flex;align-items:center;gap:0.5rem">
-              <i class="fas fa-building" style="font-size:0.9rem"></i>
-              <span>DataCamp • Nov 2025</span>
-            </div>
+          <div class="core-links" aria-label="Explore services">
+            <a href="#service-automation" data-core-module="0"><span class="module-dot automation"></span>Automation</a>
+            <a href="#service-rag" data-core-module="1"><span class="module-dot rag"></span>RAG &amp; Agents</a>
+            <a href="#service-fullstack" data-core-module="2"><span class="module-dot fullstack"></span>Full-stack AI</a>
+            <a href="#service-api" data-core-module="3"><span class="module-dot api"></span>API Integration</a>
+          </div>
+        </div>
+      </figure>
+      <div class="hero-stack"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>RAG</span><span>AI agents</span><span>PostgreSQL</span><button id="background-motion" type="button" aria-pressed="false" hidden>Enable background motion</button></div>
+    </section>
+    <section class="section shell about" id="about" aria-labelledby="about-title">
+      <div class="about-heading">
+        <p class="eyebrow">About me</p>
+        <h2 id="about-title">From requirements<br>to reliable systems.</h2>
+        <figure class="about-portrait tilt-card" data-tilt>
+          <div class="about-portrait-image"><img src="/assets/portrait.webp" width="900" height="1125" loading="lazy" alt="Approved semi-realistic portrait of Rami Afif"></div>
+          <figcaption><strong>Rami Afif</strong><span>AI &amp; Automation Engineer</span></figcaption>
+        </figure>
+      </div>
+      <div class="about-copy">
+        <p>I focus on Python, AI-assisted development and reliable API-driven workflows. My current contract work involves financial-data development, evidence validation and engineering review.</p>
+        <p>I bring an operations and software development background to planning, specifications, milestones, testing and implementation reviews. My personal projects include multi-tenant SaaS, RAG, agent workflows and local AI.</p>
+        <a class="text-link" href="#experience">View professional experience <span aria-hidden="true">↘</span></a>
+      </div>
+    </section>
+    <section class="section shell" id="services" aria-labelledby="services-title">
+      <div class="section-head"><div><p class="eyebrow">Freelance &amp; project inquiries</p><h2 id="services-title">What I can help build.</h2></div><p>Tell me about the workflow or application you want to create. We can discuss the requirements, feasibility and scope before agreeing on a project.</p></div>
+      <div class="service-grid">
+        <article class="service tilt-card" id="service-automation" data-tilt><div class="service-object automation" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>AI workflow automation</h3><p>Design API-driven workflows that connect data, AI and human review, with validation and error handling.</p></article>
+        <article class="service tilt-card" id="service-rag" data-tilt><div class="service-object rag" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>RAG &amp; AI assistants</h3><p>Build document ingestion, semantic search, retrieval-augmented assistants and agent workflows.</p></article>
+        <article class="service tilt-card" id="service-fullstack" data-tilt><div class="service-object fullstack" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>Full-stack AI applications</h3><p>Build web applications, dashboards and prototypes with Python, FastAPI, Next.js and databases.</p></article>
+        <article class="service tilt-card" id="service-api" data-tilt><div class="service-object api" aria-hidden="true"><div class="mini-object"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-orbit"></div><div class="mini-glow"></div></div><h3>API &amp; systems integration</h3><p>Connect existing services and data sources, define integration requirements, and test expected and failure paths.</p></article>
+      </div>
+      <a class="text-link services-cta" href="#contact">Discuss your project ↗</a>
+    </section>
+    <section class="section shell" id="projects" aria-labelledby="projects-title">
+      <div class="section-head"><div><p class="eyebrow">Selected projects</p><h2 id="projects-title">What I've built.</h2></div><p>Personal projects, prototypes and previously deployed demos, with their current status stated clearly.</p></div>
+      <article class="project featured tilt-card" data-tilt>
+        <figure class="featured-visual storefront-visual">
+          <a class="storefront-image-link" id="storefront-image-open" href="/images/saas-infographic.png" target="_blank" rel="noopener" aria-label="View the original Storefront and POS project infographic at full size">
+            <img id="storefront-image" src="/images/saas-infographic.png" width="1536" height="1024" loading="lazy" alt="Original multi-tenant SaaS concept infographic with illustrative storefront and POS interfaces, architecture and feature overview">
+            <span class="image-expand"><span aria-hidden="true">↗</span> View larger</span>
           </a>
-
-          <button onclick="document.getElementById('themeToggle').click()" style="display:flex;align-items:center;gap:0.5rem;margin:0 auto 1.5rem;padding:0.6rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;color:var(--text-secondary);cursor:pointer;transition:all 0.3s;font-size:0.9rem;font-weight:500" onmouseover="this.style.borderColor='var(--accent-cyan)';this.style.color='var(--accent-cyan)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">
-            <i class="fas fa-adjust" style="font-size:1.1rem"></i>
-            <span id="themeLabel">Switch to Light Mode</span>
-          </button>
-          
-          <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:stretch">
-            <a href="https://linkedin.com/in/rami-afif" target="_blank" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text-primary);text-decoration:none;transition:all 0.3s;font-weight:500" onmouseover="this.style.background='#0077b5';this.style.color='white';this.style.borderColor='#0077b5'" onmouseout="this.style.background='var(--bg-card)';this.style.color='var(--text-primary)';this.style.borderColor='var(--border)'">
-              <i class="fab fa-linkedin" style="font-size:1.3rem"></i>
-              <span>LinkedIn</span>
-            </a>
-            <a href="https://github.com/afif103" target="_blank" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text-primary);text-decoration:none;transition:all 0.3s;font-weight:500" onmouseover="this.style.background='#333';this.style.color='white';this.style.borderColor='#333'" onmouseout="this.style.background='var(--bg-card)';this.style.color='var(--text-primary)';this.style.borderColor='var(--border)'">
-              <i class="fab fa-github" style="font-size:1.3rem"></i>
-              <span>GitHub</span>
-            </a>
-            <a href="mailto:rami.afif88@gmail.com" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;color:var(--text-primary);text-decoration:none;transition:all 0.3s;font-weight:500" onmouseover="this.style.background='var(--accent-cyan)';this.style.color='white';this.style.borderColor='var(--accent-cyan)'" onmouseout="this.style.background='var(--bg-card)';this.style.color='var(--text-primary)';this.style.borderColor='var(--border)'">
-              <i class="fas fa-envelope" style="font-size:1.3rem"></i>
-              <span>Email Me</span>
-            </a>
-          </div>
+          <figcaption>Original project infographic · Illustrative features and interface, not a live demo</figcaption>
+        </figure>
+        <div class="project-copy">
+          <span class="status previous">Previously deployed · Not live</span>
+          <h3>Multi-Tenant AI Storefront + POS SaaS</h3>
+          <p>Designed and built a multi-tenant storefront and POS system, using AI coding tools to speed up implementation. Includes an AI dashboard assistant, buyer chat, automated orders, stock deduction and notifications, with row-level security and API tests.</p>
+          <p class="detail">Demo tested for about three months; previously deployed on AWS and Vercel.</p>
+          <div class="tags"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span></div>
+          <a class="text-link" href="https://github.com/afif103/ai-storefront-platform">View source on GitHub ↗</a>
         </div>
-        
-        <div>
-          <h3 style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text-primary)">The Real Story</h3>
-          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem">
-            I'm a <strong>Computer Engineering graduate (2009)</strong> pivoting back to tech after 12 years in construction
-            project management. That background—coordinating complex schedules, resources, and workflows—shapes how I approach
-            building systems today.
-          </p>
-          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem">
-            My software career started with <strong>2 years as a Visual Basic Developer (2010-2012) at Saranay Recruitment</strong>,
-            building enterprise hiring systems with VB + SQL Server. That's where I learned what production code means. During my
-            construction years, I occasionally coded websites and trading bots as hobby projects—staying connected to programming
-            but not at a professional level.
-          </p>
-          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem">
-            I started exploring AI in <strong>December 2022</strong> when ChatGPT launched. In <strong>November 2024</strong>,
-            I committed fully to becoming an AI Engineer. After 10 months of intensive study, I earned my
-            <a href="https://www.datacamp.com/certificate/AIEDA0016005866805" target="_blank" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.7rem;background:linear-gradient(135deg,rgba(6,182,212,0.2),rgba(139,92,246,0.2));border:1.5px solid var(--accent-cyan);border-radius:6px;color:var(--accent-cyan);text-decoration:none;font-weight:700;transition:all 0.3s" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(6,182,212,0.3)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='none'"><i class="fas fa-certificate" style="font-size:0.9rem"></i>Associate AI Engineer certification from DataCamp</a> <strong>(November 2025)</strong>.
-          </p>
-          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:1.5rem">
-            Then I went into build mode. Over a <strong>focused build period</strong>, I built and shipped
-            <strong>two full-stack platforms</strong> — a multi-tenant Storefront + POS SaaS and APE (an AI productivity
-            engine) — plus a set of focused AI demo apps on Streamlit Cloud. These aren't tutorial copies; they're
-            working systems solving real problems.
-          </p>
-          <p style="color:var(--text-secondary);line-height:1.8">
-            My platforms are production-style. My <strong>Storefront + POS SaaS</strong> uses FastAPI, a multi-tenant
-            PostgreSQL design, and Redis with a Next.js / TypeScript frontend and AWS deployment services; <strong>APE</strong>
-            pairs FastAPI + PostgreSQL + Redis + ChromaDB with multi-agent orchestration, async batch processing, and
-            Docker-based deployment designed for low-latency responses under concurrent use.
-            This is the kind of full-stack AI + SaaS work I want to do professionally.
-          </p>
-        </div>
+      </article>
+      <div class="project-grid">
+        <article class="project project-small tilt-card" data-tilt>
+          <span class="status previous">Previously deployed · Not live</span><h3>APE — AI Productivity Engine</h3>
+          <p>Designed and built streaming AI chat, code assistance, web research, document OCR and batch processing, using AI coding tools to speed up implementation.</p>
+          <div class="tags"><span>FastAPI</span><span>Next.js</span><span>Redis</span><span>PostgreSQL</span><span>ChromaDB</span><span>AWS Bedrock</span><span>Textract</span></div>
+          <a class="text-link" href="https://github.com/afif103/ai-ape-engine">View source ↗</a>
+        </article>
+        <article class="project project-small tilt-card" data-tilt>
+          <span class="status">Personal learning project</span><h3>AI Production Engineer Platform — RAG &amp; Agents</h3>
+          <p>Designed and built document ingestion, semantic retrieval, agent workflows, REST endpoints and evaluation features, using AI coding tools to speed up implementation.</p>
+          <div class="tags"><span>FastAPI</span><span>ChromaDB</span><span>LangGraph</span></div>
+        </article>
+        <article class="project project-small tilt-card" data-tilt>
+          <span class="status progress">Prototype · In progress</span><h3>AI Meeting Copilot Pro</h3>
+          <p>Designed and built a real-time meeting assistant, using AI coding tools to speed up implementation. Live audio, offline Whisper transcription and local Ollama suggestions.</p>
+          <p class="detail">Core features working in testing.</p>
+          <div class="tags"><span>Python</span><span>Whisper</span><span>Ollama</span></div>
+        </article>
       </div>
-      
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start">
-        <div>
-          <h3 style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text-primary)">Why Hire Me</h3>
-          
-          <div style="background:var(--bg-card);padding:1.5rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1.5rem">
-            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
-              <i class="fas fa-bolt" style="font-size:2rem;color:var(--accent-cyan)"></i>
-              <div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.25rem">Ships Independently</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary)">Takes features from idea to a deployed demo solo — I plan, build, and release.</p>
-              </div>
-            </div>
-          </div>
-          
-          <div style="background:var(--bg-card);padding:1.5rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1.5rem">
-            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
-              <i class="fas fa-diagram-project" style="font-size:2rem;color:var(--accent-cyan)"></i>
-              <div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.25rem">Full-Stack Product Thinking</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary)">Builds complete flows — storefront, dashboard, POS, API, and database — not isolated scripts.</p>
-              </div>
-            </div>
-          </div>
-          
-          <div style="background:var(--bg-card);padding:1.5rem;border-radius:12px;border:1px solid var(--border);margin-bottom:1.5rem">
-            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
-              <i class="fas fa-code-branch" style="font-size:2rem;color:var(--accent-cyan)"></i>
-              <div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.25rem">AI Used Responsibly</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary)">Uses AI tools seriously — but with human review, testing, and a proper Git workflow.</p>
-              </div>
-            </div>
-          </div>
-          
-          <div style="background:var(--bg-card);padding:1.5rem;border-radius:12px;border:1px solid var(--border)">
-            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
-              <i class="fas fa-rocket" style="font-size:2rem;color:var(--accent-cyan)"></i>
-              <div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.25rem">Idea → Deployed MVP</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary)">Turns an idea into a working, deployed MVP a hiring manager can click through.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div>
-          <h3 style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--text-primary)">Experience Timeline</h3>
-          
-          <div style="position:relative;padding-left:2rem;border-left:2px solid var(--border)">
-            <div style="margin-bottom:2rem;position:relative">
-              <div style="position:absolute;left:-2.55rem;width:1.5rem;height:1.5rem;background:var(--accent-cyan);border-radius:50%;border:3px solid var(--bg-secondary)"></div>
-              <div style="background:var(--bg-card);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-size:0.85rem;color:var(--accent-cyan);font-weight:600;margin-bottom:0.5rem">Nov 2024 – Present</div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.5rem">AI Engineer (Self-Employed)</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">Built and deployed two full-stack platforms — a multi-tenant Storefront + POS SaaS and APE (AI productivity engine) — plus a set of focused AI demo apps spanning RAG, multi-agent workflows, and GPU-accelerated ML.</p>
-              </div>
-            </div>
-            
-            <div style="margin-bottom:2rem;position:relative">
-              <div style="position:absolute;left:-2.55rem;width:1.5rem;height:1.5rem;background:var(--text-secondary);border-radius:50%;border:3px solid var(--bg-secondary)"></div>
-              <div style="background:var(--bg-card);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;margin-bottom:0.5rem">2012 – 2024</div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.25rem">Construction Project Coordinator + Hobbyist Developer</h4>
-                <p style="font-size:0.85rem;color:var(--accent-cyan);font-weight:600;margin-bottom:0.75rem">Dual track: Professional project management + Personal software development</p>
-                <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:0.75rem">
-                  <strong>Day job:</strong> Holyland Construction • Managed project scheduling, resource allocation, and budget tracking. Created daily/weekly/monthly work programs, 
-                  material requirement planning (BOM), progress reports for contractors and clients.
-                </p>
-                <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">
-                  <strong>After hours:</strong> Built websites for internet marketing, developed trading bots, experimented with new frameworks and tools—never stopped coding
-                </p>
-              </div>
-            </div>
-            
-            <div style="margin-bottom:2rem;position:relative">
-              <div style="position:absolute;left:-2.55rem;width:1.5rem;height:1.5rem;background:var(--text-secondary);border-radius:50%;border:3px solid var(--bg-secondary)"></div>
-              <div style="background:var(--bg-card);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;margin-bottom:0.5rem">2010 – 2012</div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.5rem">Visual Basic Developer</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">Saranay Recruitment • Built enterprise hiring system with VB + SQL Server used by recruitment business</p>
-              </div>
-            </div>
-            
-            <div style="position:relative">
-              <div style="position:absolute;left:-2.55rem;width:1.5rem;height:1.5rem;background:var(--text-secondary);border-radius:50%;border:3px solid var(--bg-secondary)"></div>
-              <div style="background:var(--bg-card);padding:1.25rem;border-radius:12px;border:1px solid var(--border)">
-                <div style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;margin-bottom:0.5rem">2009</div>
-                <h4 style="font-size:1.1rem;margin-bottom:0.5rem">B.S. Computer Engineering</h4>
-                <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">Universidad De Zamboanga</p>
-              </div>
-            </div>
-          </div>
-          
-          <div style="margin-top:2rem;padding:1.5rem;background:linear-gradient(135deg,rgba(6,182,212,0.1),rgba(139,92,246,0.1));border-radius:12px;border:1px solid var(--accent-cyan)">
-            <h4 style="font-size:1.1rem;margin-bottom:1rem;color:var(--accent-cyan)">🎯 Currently Seeking</h4>
-            <p style="color:var(--text-secondary);line-height:1.7">
-              <strong>Full-Stack AI Engineer / AI Engineer / AI Developer</strong> roles where I can build production-style AI + SaaS systems,
-              work with LLMs, and ship features that matter. <strong>Remote-friendly, ready to start immediately.</strong>
-            </p>
-          </div>
-        </div>
+    </section>
+    <section class="section shell" id="experience" aria-labelledby="experience-title">
+      <div class="section-head"><div><p class="eyebrow">Professional experience</p><h2 id="experience-title">My career journey.</h2></div><a class="text-link" href="/resume.pdf" download>Download full résumé ↓</a></div>
+      <div class="experience-list">
+        <article class="experience"><span class="date">2026 – Present</span><div><h3>AI &amp; Automation Engineer</h3><p class="company">Trixicon Ltd. · Independent Contractor</p><ul><li>Building an AI-driven financial data-to-article pipeline with deterministic calculations, source checks and human review.</li><li>Directing AI-assisted Python financial research development and evidence validation for a client.</li><li>Specifying fail-closed validation, reviewing offline and negative-path tests, and translating requirements into specifications and acceptance criteria.</li><li>Delivered a delivery plan and feasibility brief covering data coverage, licensing, integrations and risks.</li></ul></div></article>
+        <article class="experience"><span class="date">2024 – 2026</span><div><h3>Independent AI Engineer</h3><p class="company">Self-directed projects</p><p>Designed and built full-stack AI applications with Python, FastAPI and Next.js, including multi-tenant SaaS, RAG and agent workflows.</p></div></article>
+        <article class="experience"><span class="date">2012 – 2024</span><div><h3>Project and Operations Coordinator</h3><p class="company">Holyland Construction &amp; Development</p><p>Planning, scheduling, resource allocation, budget tracking, purchasing, documentation and site coordination in the family business.</p></div></article>
+        <article class="experience"><span class="date">2022 – 2023</span><div><h3>Data Analyst Trainee</h3><p class="company">Yellevate · Volunteer, part-time</p></div></article>
+        <article class="experience"><span class="date">2010 – 2012</span><div><h3>Visual Basic Developer</h3><p class="company">Saranay Recruitment Agency</p><p>Developed an internal recruitment system using Visual Basic and Microsoft SQL Server.</p></div></article>
       </div>
-      
-      <div style="margin-top:4rem;padding:2.5rem;background:var(--bg-card);border-radius:16px;border:1px solid var(--border)">
-        <h3 style="font-size:1.8rem;margin-bottom:2rem;text-align:center;color:var(--text-primary)">Core Skills</h3>
-        <div class="skills-grid">
-          <div class="skill-group">
-            <h4>AI / LLMs</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">RAG</span>
-              <span class="skill-tag">LangChain</span>
-              <span class="skill-tag">FAISS</span>
-              <span class="skill-tag">ChromaDB</span>
-              <span class="skill-tag">OpenAI</span>
-              <span class="skill-tag">Groq</span>
-              <span class="skill-tag">AWS Bedrock</span>
-              <span class="skill-tag">LLM workflows</span>
-              <span class="skill-tag">OCR / Textract</span>
-            </div>
-          </div>
-          <div class="skill-group">
-            <h4>Backend</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">Python</span>
-              <span class="skill-tag">FastAPI</span>
-              <span class="skill-tag">Flask</span>
-              <span class="skill-tag">REST APIs</span>
-              <span class="skill-tag">Async processing</span>
-              <span class="skill-tag">JWT auth</span>
-              <span class="skill-tag">PostgreSQL</span>
-              <span class="skill-tag">Redis</span>
-            </div>
-          </div>
-          <div class="skill-group">
-            <h4>Frontend</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">React</span>
-              <span class="skill-tag">Next.js</span>
-              <span class="skill-tag">TypeScript</span>
-              <span class="skill-tag">Streamlit</span>
-              <span class="skill-tag">Responsive UI</span>
-            </div>
-          </div>
-          <div class="skill-group">
-            <h4>Cloud / DevOps</h4>
-            <div class="skill-tags">
-              <span class="skill-tag">AWS ECS Fargate</span>
-              <span class="skill-tag">RDS</span>
-              <span class="skill-tag">S3</span>
-              <span class="skill-tag">CloudFront</span>
-              <span class="skill-tag">WAF</span>
-              <span class="skill-tag">ALB / HTTPS</span>
-              <span class="skill-tag">Docker</span>
-              <span class="skill-tag">GitHub Actions</span>
-              <span class="skill-tag">Vercel</span>
-            </div>
-          </div>
-        </div>
+    </section>
+    <section class="section shell" id="skills" aria-labelledby="skills-title">
+      <div class="section-head"><div><p class="eyebrow">Technical toolkit</p><h2 id="skills-title">Skills &amp; tools.</h2></div></div>
+      <div class="skill-grid">
+        <article class="skill"><h3>AI &amp; automation</h3><p>Claude Code, Codex, ChatGPT, OpenAI/Groq APIs, AWS Bedrock (Claude), RAG, LangChain, LangGraph, Ollama, Whisper, ChromaDB, FAISS, OCR/Textract</p></article>
+        <article class="skill"><h3>Backend &amp; data</h3><p>Python, FastAPI, REST APIs, SQL, PostgreSQL, Redis, Celery, SQLAlchemy, Alembic, JWT/RBAC, row-level security</p></article>
+        <article class="skill"><h3>Cloud &amp; frontend</h3><p>AWS ECS Fargate, RDS, S3, CloudFront/WAF, SES, Docker, GitHub Actions, Vercel, Next.js, React, TypeScript, Streamlit</p></article>
+        <article class="skill"><h3>Engineering</h3><p>API integrations, Telegram Bot API, requirements analysis, documentation, pytest, negative-path testing, CI/CD, Git</p></article>
       </div>
-    </div>
-  </section>
-
-  <section id="projects">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Featured Projects</h2>
-        <p class="section-subtitle">Two full-stack platforms I designed, built, and deployed end-to-end.</p>
-      </div>
-
-      <div class="featured-project">
-        <div class="featured-badge">🚀 FLAGSHIP SAAS</div>
-        <div class="featured-content">
-          <h3 class="featured-title">Multi-Tenant AI Storefront + POS SaaS</h3>
-          <p class="featured-tagline">Full-Stack, Multi-Tenant SaaS Platform</p>
-
-          <img src="/images/saas-infographic.png" alt="Infographic for Multi-Tenant AI Storefront and POS SaaS platform" class="featured-image" loading="lazy">
-
-          <p class="featured-description">
-            A production-style, full-stack SaaS platform for merchants — with storefront checkout, a POS
-            cashier workflow, inventory tracking, product variants, customer records, sales analytics,
-            shipping / delivery, bilingual English / Arabic UI, and AI-assisted dashboard workflows.
-          </p>
-          <div class="feature-grid">
-            <div class="feature-item">
-              <i class="fas fa-store"></i>
-              <h4>Multi-Tenant Merchant Workflows</h4>
-              <p>Built merchant workflows across storefront, dashboard, and POS, with per-tenant data isolation.</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-boxes-stacked"></i>
-              <h4>Inventory & Catalog</h4>
-              <p>Inventory, stock movements, product variants, customer history, and sales reporting.</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-server"></i>
-              <h4>Production-Style Architecture</h4>
-              <p>FastAPI, PostgreSQL, Redis, Next.js, TypeScript, Docker, and AWS deployment services.</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-language"></i>
-              <h4>Bilingual UI + AI Assist</h4>
-              <p>English / Arabic UI support and an AI-assisted dashboard experience for everyday tasks.</p>
-            </div>
-          </div>
-          <div class="tech-tags">
-            <span class="tech-tag">FastAPI</span>
-            <span class="tech-tag">PostgreSQL</span>
-            <span class="tech-tag">Redis</span>
-            <span class="tech-tag">Next.js</span>
-            <span class="tech-tag">TypeScript</span>
-            <span class="tech-tag">AWS ECS</span>
-            <span class="tech-tag">RDS</span>
-            <span class="tech-tag">S3</span>
-            <span class="tech-tag">CloudFront</span>
-            <span class="tech-tag">WAF</span>
-            <span class="tech-tag">Docker</span>
-            <span class="tech-tag">Vercel</span>
-            <span class="tech-tag">LLMs</span>
-          </div>
-          <div class="featured-links">
-            <a href="https://ai-storefront-platform.vercel.app/store/rami-demo-store" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Demo / Case Study</a>
-            <a href="https://github.com/afif103/ai-storefront-platform" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fab fa-github"></i> View Code</a>
-          </div>
-          <p class="featured-note"><i class="fas fa-circle-info"></i> Live demo may require backend / demo availability.</p>
-        </div>
-      </div>
-
-      <div class="featured-project">
-        <div class="featured-badge">⭐ AI PLATFORM</div>
-        <div class="featured-content">
-          <h3 class="featured-title">APE (AI Productivity Engine)</h3>
-          <p class="featured-tagline">Full-Stack AI Platform (production-style)</p>
-          <p class="featured-description">
-            A full-stack, production-style AI platform delivering multiple capabilities through a unified interface.
-            Built with a production-first architecture (FastAPI + PostgreSQL + Redis + ChromaDB) and designed for low-latency responses under concurrent use.
-            Features multi-agent orchestration, RAG pipelines, and async batch processing with real-time tracking.
-          </p>
-          <div class="feature-grid">
-            <div class="feature-item">
-              <i class="fas fa-comments"></i>
-              <h4>Conversational AI</h4>
-              <p>Context-aware chat with memory persistence and multi-turn reasoning</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-search"></i>
-              <h4>Web Research</h4>
-              <p>Firecrawl integration with AI synthesis for intelligent data extraction</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-code"></i>
-              <h4>Code Generation</h4>
-              <p>AI-powered code writing and review with syntax validation</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-file-alt"></i>
-              <h4>OCR Extraction</h4>
-              <p>AWS Textract integration for document data extraction</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-layer-group"></i>
-              <h4>Batch Processing</h4>
-              <p>10 concurrent files with async operations and real-time progress</p>
-            </div>
-            <div class="feature-item">
-              <i class="fas fa-server"></i>
-              <h4>Production Backend</h4>
-              <p>FastAPI + PostgreSQL + Redis + ChromaDB with JWT auth</p>
-            </div>
-          </div>
-          <div class="tech-tags">
-            <span class="tech-tag">FastAPI</span>
-            <span class="tech-tag">React</span>
-            <span class="tech-tag">Next.js</span>
-            <span class="tech-tag">PostgreSQL</span>
-            <span class="tech-tag">Redis</span>
-            <span class="tech-tag">ChromaDB</span>
-            <span class="tech-tag">AWS EC2</span>
-            <span class="tech-tag">Docker</span>
-            <span class="tech-tag">LangGraph</span>
-            <span class="tech-tag">AWS Textract</span>
-          </div>
-          <div class="featured-links">
-            <a href="https://ai-ape-engine-vercel.vercel.app/" target="_blank" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-            <a href="https://github.com/afif103/ai-ape-engine" target="_blank" class="btn btn-secondary"><i class="fab fa-github"></i> View Code</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-header" style="margin-top:5rem">
-        <h2 class="section-title">More Projects</h2>
-        <p class="section-subtitle">Focused AI demo apps showcasing diverse capabilities — RAG, LLMs, ML, and computer vision.</p>
-      </div>
-
-      <div class="projects-grid">
-        <div class="project-card">
-          <img src="/images/house-price.png" alt="AI House Price Predictor" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI House Price Predictor</h3>
-            <p class="project-date">Oct–Nov 2025</p>
-            <p class="project-description">Full-stack MLOps system with XGBoost trained on 4,162 homes achieving R² 0.52 and RMSE $198K. Flask API backend with Streamlit UI, dual-deployed for high availability.</p>
-            <p class="project-tech"><strong>Tech:</strong> XGBoost, Flask, Streamlit, Render.com</p>
-            <div class="project-links">
-              <a href="https://ai-ml-portfolio-fyaeh2svnjvpnq4adljyfd.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-ML-Portfolio" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/movie-recommender.jpg" alt="AI Movie Recommender" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI Movie Recommender</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">RAG pipeline with Llama 3.2 + Chroma + Groq. Single-file Streamlit app with intelligent local/cloud fallback for 100% accuracy.</p>
-            <p class="project-tech"><strong>Tech:</strong> LangChain, Chroma, Groq, HuggingFace</p>
-            <div class="project-links">
-              <a href="https://ai-movie-recommender-airecommendationstream7856vezo.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/chatbot.jpg" alt="AI Chatbot" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI Chatbot</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">Real-time conversational assistant powered by Llama 3.1 via Groq. Features LangChain streaming with Ollama fallback for reliability.</p>
-            <p class="project-tech"><strong>Tech:</strong> LangChain, Groq, Llama 3.1, Streamlit</p>
-            <div class="project-links">
-              <a href="https://ai-chatbot-e-aichatbotyq46ledde6l.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/image-classifier.jpg" alt="Zero-Shot Image Classifier" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">Zero-Shot Image Classifier</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">Vision classifier using Llama 4 Scout (17B). Supports custom labels with structured JSON output in under 1.5 seconds.</p>
-            <p class="project-tech"><strong>Tech:</strong> Groq, Llama 4, LangChain, Streamlit</p>
-            <div class="project-links">
-              <a href="https://ai-image-classifier-aiimageclassifiermv85ypu.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/resume-analyzer.png" alt="AI Resume Analyzer" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI Resume Analyzer</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">RAG over PDF resumes with FAISS + Ollama. 100% local, private, and secure processing.</p>
-            <p class="project-tech"><strong>Tech:</strong> LangChain, FAISS, Ollama, PyPDF2</p>
-            <div class="project-links">
-              <a href="https://ai-resume-analyzer-8rhfvfmompdb5urbnpysyn.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/job-matcher.png" alt="AI Job Matcher" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI Job Matcher</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">GPU-accelerated resume-job matcher. Match score + AI edits + PDF report in under 2 seconds.</p>
-            <p class="project-tech"><strong>Tech:</strong> CUDA, HuggingFace, FAISS, fpdf</p>
-            <div class="project-links">
-              <a href="https://ai-job-matcher-aijobmatcher000ermp3tfcrbcrbih.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/news-summarizer.png" alt="AI News Summarizer" class="project-image">
-          <div class="project-content">
-            <h3 class="project-title">AI News Summarizer</h3>
-            <p class="project-date">Nov 2025</p>
-            <p class="project-description">Daily AI news digest with Llama 3.2 + embeddings. Zero-cost, offline-first architecture.</p>
-            <p class="project-tech"><strong>Tech:</strong> Ollama, FAISS, Streamlit, fpdf</p>
-            <div class="project-links">
-              <a href="https://ai-news-summarizer-crjyyn2hzpdc.streamlit.app/" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Live</a>
-              <a href="https://github.com/afif103/AI-Projects-Challenge" target="_blank" class="project-link"><i class="fab fa-github"></i> Code</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <img src="/images/ai-workflow-cover.png" alt="Rami Afif AI Development Workflow v2.6 cover image" class="project-image" loading="lazy">
-          <div class="project-content">
-            <h3 class="project-title">AI Development Workflow v2.6</h3>
-            <p class="project-date">June 2026</p>
-            <p class="project-description">A human-governed Architect&ndash;Implementer Challenge system for building production-style AI and SaaS systems with structured challenge, independent diff review, and traceable verification.</p>
-            <p class="project-tech"><strong>Type:</strong> Engineering Workflow Article</p>
-            <div class="project-links">
-              <a href="/ai-development-workflow.html" class="project-link"><i class="fas fa-book-open"></i> Read Workflow Article</a>
-              <a href="https://github.com/afif103/rami-ai-development-workflow" target="_blank" rel="noopener" class="project-link"><i class="fab fa-github"></i> GitHub</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer id="contact">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-section">
-          <h3>Rami Afif</h3>
-          <p>Full-Stack AI Engineer building production-style AI + SaaS systems.</p>
-          <div class="social-links">
-            <a href="https://linkedin.com/in/rami-afif" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>
-            <a href="https://github.com/afif103" target="_blank" class="social-link"><i class="fab fa-github"></i></a>
-          </div>
-        </div>
-        <div class="footer-section">
-          <h3>Contact</h3>
-          <p>Zamboanga City, Philippines</p>
-          <p>+639325129707</p>
-          <a href="mailto:rami.afif88@gmail.com" style="display:flex;align-items:center;gap:0.5rem">
-            <i class="fas fa-envelope"></i>
-            <span>rami.afif88@gmail.com</span>
-          </a>
-        </div>
-        <div class="footer-section">
-          <h3>Links</h3>
-          <a href="/resume.pdf" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:0.5rem">
-            <i class="fas fa-file-pdf"></i>
-            <span>Download Resume</span>
-          </a>
-          <a href="https://github.com/afif103" target="_blank" style="display:flex;align-items:center;gap:0.5rem">
-            <i class="fab fa-github"></i>
-            <span>GitHub Profile</span>
-          </a>
-          <a href="https://linkedin.com/in/rami-afif" target="_blank" style="display:flex;align-items:center;gap:0.5rem">
-            <i class="fab fa-linkedin"></i>
-            <span>LinkedIn</span>
-          </a>
-          <a href="https://ai-ape-engine-vercel.vercel.app/" target="_blank" style="display:flex;align-items:center;gap:0.5rem">
-            <i class="fas fa-rocket"></i>
-            <span>APE Platform</span>
-          </a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2025 Rami Afif. All rights reserved. Hosted on Vercel</p>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    const toggle=document.getElementById('themeToggle');
-    const body=document.body;
-    const icon=toggle.querySelector('i');
-    const themeLabel=document.getElementById('themeLabel');
-    
-    // Set dark theme as default for new users
-    const savedTheme = localStorage.getItem('theme');
-    if(!savedTheme){
-      // First-time visitor - default to dark
-      body.setAttribute('data-theme','dark');
-      icon.classList.add('fa-sun');
-      themeLabel.textContent='Switch to Light Mode';
-      localStorage.setItem('theme','dark');
-    } else if(savedTheme === 'light'){
-      // Returning visitor who prefers light
-      body.setAttribute('data-theme','light');
-      icon.classList.replace('fa-sun','fa-moon');
-      themeLabel.textContent='Switch to Dark Mode';
-    } else {
-      // Returning visitor who prefers dark
-      themeLabel.textContent='Switch to Light Mode';
-    }
-    
-    toggle.addEventListener('click',()=>{
-      if(body.getAttribute('data-theme')==='light'){
-        body.setAttribute('data-theme','dark');
-        icon.classList.replace('fa-moon','fa-sun');
-        localStorage.setItem('theme','dark');
-        themeLabel.textContent='Switch to Light Mode';
-      }else{
-        body.setAttribute('data-theme','light');
-        icon.classList.replace('fa-sun','fa-moon');
-        localStorage.setItem('theme','light');
-        themeLabel.textContent='Switch to Dark Mode';
-      }
-    });
-  </script>
+      <div class="education"><h3>Education &amp; certifications</h3><div class="credential"><span>B.S. Computer Engineering · Universidad de Zamboanga</span><time>2009</time></div><div class="credential"><span>DataCamp: Python Programmer</span><time>2020</time></div><div class="credential"><span>Data Analytics · Refocus Digital Academy</span><time>2023</time></div><div class="credential"><a href="https://www.datacamp.com/certificate/AIEDA0016005866805">DataCamp: Associate AI Engineer for Developers ↗</a><time>2025</time></div></div>
+    </section>
+    <section class="shell contact" id="contact" aria-labelledby="contact-title">
+      <div><p class="eyebrow">Contact</p><h2 id="contact-title">Have a project in mind?</h2><p>Share what you want to build, your current workflow, constraints and target outcome. I welcome freelance project inquiries as well as AI engineering career opportunities.</p></div>
+      <div class="actions"><a class="button primary" href="mailto:rami.afif88@gmail.com?subject=Project%20inquiry&amp;body=Hi%20Rami%2C%0A%0AI%27d%20like%20to%20discuss%20a%20project.%0A%0AProject%20goal%3A%0ACurrent%20workflow%3A%0ATimeline%3A%0A%0AThanks!">Start a project ↗</a><a class="button secondary" href="https://linkedin.com/in/rami-afif">LinkedIn ↗</a><a class="button secondary" href="https://github.com/afif103">GitHub ↗</a></div>
+    </section>
+  </main>
+  <dialog class="project-image-dialog" id="storefront-image-dialog" aria-labelledby="storefront-image-title">
+    <div class="project-dialog-head"><h2 id="storefront-image-title">Storefront + POS SaaS</h2><button type="button" id="storefront-image-close" autofocus>Close <span aria-hidden="true">×</span></button></div>
+    <div id="storefront-image-full" class="project-dialog-image"></div>
+    <p>Original project infographic · Illustrative features and interface, not a live demo.</p>
+  </dialog>
+  <footer class="shell footer"><span>© Rami Afif</span><span>Interactive 3D portfolio · <a href="#top">Back to top ↑</a></span></footer>
 </body>
 </html>
-
