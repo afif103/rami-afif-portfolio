@@ -132,15 +132,26 @@
     }
     c.restore();
   }
-  function paintBackground(c,w,h,time,mouse,center){
+  // Fallback depth field behind the page: orbital traces and
+  // three star layers that move at different rates as the page scrolls.
+  function paintBackground(c,w,h,time,mouse,center,scroll=0){
     c.clearRect(0,0,w,h);c.save();c.globalCompositeOperation='lighter';
-    glow(c,center.x,center.y,Math.min(w,h)*.54,'#19358a',.27);
-    const count=Math.min(1150,Math.ceil(w*h/1200));
+    glow(c,center.x,center.y,Math.min(w,h)*.54,'#19358a',.22);
+    // Orbital arcs high above, drifting at a slower depth.
+    const lift=-((scroll*.06)%(h*1.5));
+    c.strokeStyle='#8aa6ff';
+    for(let i=0;i<3;i++){
+      const r=w*(.52+i*.17),cy=-r*.72+lift+h*.12*i;
+      c.globalAlpha=.085-i*.018;c.beginPath();c.arc(w*(.74-i*.2),cy,r,0,T);c.stroke();
+    }
+    const count=Math.min(620,Math.ceil(w*h/2300));
     for(let i=0;i<count;i++){
-      const [a,r,z,v]=dust[i],x=a/T*w+mouse.x*z*18,y=(r-.19)/.78*h+mouse.y*z*16;
+      const [a,r,z,v]=dust[i],layer=i%3,speed=[.05,.14,.3][layer];
+      const x=a/T*w+mouse.x*z*(8+layer*14);
+      const y=(((r-.19)/.78*h+mouse.y*z*(6+layer*12)-scroll*speed)%h+h)%h;
       const distance=Math.hypot(x-center.x,y-center.y),d=Math.max(0,1-distance/230);
-      const b=v*v*(.68+.32*S(time*.8+i)),s=.45+b*1.2;
-      c.fillStyle=i%4?'#b6dcff':'#9b87ff';c.globalAlpha=.09+b*.63;
+      const b=v*v*(.68+.32*S(time*.8+i)),s=.4+b*(.7+layer*.45);
+      c.fillStyle=i%4?'#b6dcff':'#9b87ff';c.globalAlpha=.07+b*.5;
       c.fillRect(x+(x-center.x)*d*.2,y+(y-center.y)*d*.2,s,s);
     }
     c.restore();

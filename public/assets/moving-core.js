@@ -1,5 +1,6 @@
-/* Persistent, perspective-projected AI Core and local workflow simulation.
-   Canvas 2D is the display surface for original world-space geometry.
+/* Persistent AI Core (docking, dragging, forms) and local workflow simulation.
+   core-gl.js draws the Core with WebGL; Canvas 2D from core-art.js is the fallback,
+   and world.js replaces the 2D depth field when WebGL is available.
    No runtime network dependency or visitor data transmission. */
 (() => {
   'use strict';
@@ -49,15 +50,69 @@
     const ids=second?['A','A']:['A'],applied=new Set(ids).size;
     return {stock:applied,before:ids.length,states:second?['done','hold','done','done']:done,details:[ids.join(' + '),second?'Repeat found':'New',applied+' update','Received'],message:second?'Both deliveries have the same ID. The duplicate is acknowledged and only one update is applied.':'Event A received. One update applied.'};
   }
+  // Contact slot: the size that still shows the whole slot at the end of the page,
+  // or 0 when not even a small Core would fit there.
+  function fitDock(size,endTop,minTop,smallest=84){
+    if(endTop>=minTop)return size;
+    const fit=Math.floor(size-(minTop-endTop));return fit>=smallest?fit:0;
+  }
+  // The live Core replaces the still one in the portrait only while it is really
+  // there: docked between the hands, nearly landed, drawn, and not carried off.
+  function handsLive(s){return !!(s.dock==='hands'&&s.ready&&s.drawn&&!s.hidden&&!s.dragging&&s.arrival>=.2);}
+  // Share of the hands slot that can be seen below the header.
+  function slotSeen(r,top,bottom){return r&&r.height>0?clamp((Math.min(r.bottom,bottom)-Math.max(r.top,top))/r.height,0,1):0;}
+  // While the slot is on screen the picture owns the one Core. The first time it
+  // is taken over once enough of the slot shows, and until then the floating Core
+  // rests, so the still one is the only one. After that he takes hold just before
+  // the slot comes into view (near), so the still one never returns.
+  function pictureDock(seen,s){
+    const near=!!(s.ready&&s.near);
+    return seen<=0&&!near?null:s.ready&&(s.held||near||!s.moving||seen>=.55)?'hands':'rest';
+  }
+  // Time the held Core has really been shown: at least half of the slot on screen.
+  const HANDS_SHOWN=.3,HANDS_LEAD=.3;
+  const handsShownFor=(shown,dt,s)=>s.live&&s.animating&&s.share>=.5?shown+clamp(dt,0,.07):shown;
+  // A visible path is never drawn to or from the picture, nor while he is on screen.
+  function mayTravel(from,to,portraitSeen){return !portraitSeen&&![from,to].some(id=>id==='hands'||id==='rest');}
+  // The first form held between the hands is the resting Core. While it stays
+  // there he makes each service form in turn, about five seconds apiece.
+  const HANDS_FORM=0,HANDS_HOLD=5;
+  const handsForm=clock=>Math.floor(Math.max(0,clock)/HANDS_HOLD)%5;
+  // Away from the hands, or stopped there, he only holds the clock, and one late
+  // frame never counts for more than 70 ms.
+  function handsClock(clock,dt,s){
+    return s.dock==='hands'&&s.live&&s.animating&&!s.dragging&&s.hovered<0&&s.full?clock+clamp(dt,0,.07):clock;
+  }
+  // turn: 0 not yet between the hands, 1 he has been, 2 the picture has since
+  // left the screen whole. Coming back then makes the next design, one step a
+  // return; paused or reduced motion keeps the design he had.
+  function handsTurn(turn,clock,prior,s){
+    if(s.dock!=='hands')return [turn===1&&s.motion&&!s.seen?2:turn,clock];
+    if(prior==='hands')return [turn,clock];
+    return [1,turn===2&&s.motion?(Math.floor(clock/HANDS_HOLD)+1)*HANDS_HOLD:clock];
+  }
+  // Arriving between the hands the Core is already the form it is due to show,
+  // never a morph from the one it last showed elsewhere.
+  const arrives=(prior,dock)=>dock==='hands'&&prior!=='hands';
+  // Each form's light on hands and sweater (inner, outer), and its size and
+  // height (% of the slot). The wider forms are drawn smaller, chosen by eye so
+  // that their bright lines and nodes clear the fingertips.
+  const handsTones=[[[79,216,192],[138,116,255]],[[92,255,201],[92,255,201]],[[87,179,255],[87,179,255]],[[184,140,255],[184,140,255]],[[255,179,92],[255,179,92]]];
+  const handsFit=[[1,0],[1,0],[.88,0],[1,0],[.84,3]];
+  function handsLook(from,to,blend){
+    const mix=(a,b)=>a+(b-a)*blend,tone=i=>handsTones[from][i].map((v,k)=>Math.round(mix(v,handsTones[to][i][k]))).join(',');
+    return {inner:'rgba('+tone(0)+',.18)',outer:'rgba('+tone(1)+',.11)',edge:'rgba('+tone(1)+',0)',
+      scale:+mix(handsFit[from][0],handsFit[to][0]).toFixed(3),lift:+mix(handsFit[from][1],handsFit[to][1]).toFixed(2)};
+  }
   const {paintCore,paintBackground}=typeof module==='object'&&module.exports?require('./core-art.js'):window.CoreArt;
-  if(typeof module==='object'&&module.exports){module.exports={spring,simulate,makeDraft,paintCore,paintBackground,runExample};return;}
+  if(typeof module==='object'&&module.exports){module.exports={spring,simulate,makeDraft,paintCore,paintBackground,runExample,fitDock,handsLive,slotSeen,pictureDock,HANDS_SHOWN,handsShownFor,mayTravel,HANDS_FORM,HANDS_HOLD,handsForm,handsClock,handsTurn,handsLook,arrives};return;}
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)], root=document.documentElement,
     host=$('#moving-core'), orb=$('#core-orb'), canvas=$('#core-canvas'), bg=$('#depth-canvas'),
     dialog=$('#command-dialog'), inquiry=$('#inquiry-dialog'), textarea=$('#inquiry-message'), motionButton=$('#background-motion'),
     menuButton=$('#core-menu-open'), visibilityButton=$('#core-visibility'), hero=$('#ai-core'), demo=$('#workflow-demo'),
     reduced=matchMedia('(prefers-reduced-motion: reduce)'), cards=$$('.service'), links=$$('[data-core-module]');
   if(!host||!orb||!dialog||!demo)return;
-  let ctx,bgctx;
+  let ctx,bgctx,gl3d=null,depth=0;
   try{ctx=canvas.getContext('2d');bgctx=bg.getContext('2d');}catch{}
   const canDialog=typeof dialog.showModal==='function';
   let current=0,shape=0,previousShape=0,morphStart=0,manualYaw=0,manualPitch=0;
@@ -66,6 +121,95 @@
   let dockId='',scrollUntil=0, pose={x:0,y:0,s:0}, velocity={x:0,y:0,s:0}, target=null,transit=null,layoutDirty=true, autoReturn=null, forceDock=null, copySequence=0, runSequence=0, runTimers=[];
   const rect=id=>{const el=$('[data-core-dock="'+id+'"]');return el&&el.getBoundingClientRect();};
   const visible=(r,top,bottom)=>r&&r.width>0&&r.top>=top&&r.bottom<=bottom;
+  // The portrait in About: a slot between the hands, the same picture without
+  // its Core above the still one, and the light the live Core throws.
+  const portrait=$('.about-portrait'),frame=$('.about-portrait-image');
+  let stage=null,emptyHands=null,spill=null,slot=null,handsOn=false,coreDrawn=false,glDock='',handsTime=0,handsTurned=0,turnDock='',handsShare=0,handsShown=0,handsBegun=false,assembleDue=false,assemblyUsed=false,dressed='',drawnDock='';
+  function makeStage(){
+    const picture=frame?.querySelector('img');if(!picture||!('IntersectionObserver' in window))return;
+    const add=(tag,name)=>{const e=document.createElement(tag);e.className=name;e.setAttribute('aria-hidden','true');stage.appendChild(e);return e;};
+    stage=document.createElement('div');stage.className='hands-stage';frame.insertBefore(stage,picture);stage.appendChild(picture);
+    emptyHands=add('img','hands-empty');emptyHands.alt='';emptyHands.decoding='async';
+    spill=add('div','hands-spill');
+    (slot=add('span','core-dock hands-dock')).setAttribute('data-core-dock','hands');
+    // The ring ends last. Left set, pausing and resuming motion would replay both.
+    slot.addEventListener('animationend',e=>{if(e.animationName==='assemble-ring')slot.removeAttribute('data-assemble');});
+    const near=new IntersectionObserver(list=>{
+      if(!list.some(e=>e.isIntersecting))return;near.disconnect();
+      const wide=stage.clientWidth*Math.min(devicePixelRatio||1,2);
+      emptyHands.addEventListener('load',()=>{(emptyHands.decode?.()||Promise.resolve()).then(()=>{emptyHands.dataset.ready='true';invalidate();},()=>{});},{once:true});
+      emptyHands.src=wide<=480?"/assets/about-open-480.webp":wide<=900?"/assets/about-open-800.webp":"/assets/about-open-1120.webp";
+    },{rootMargin:'900px 0px'});
+    near.observe(portrait);
+  }
+  // Only the WebGL Core is solid enough to be held; otherwise the still picture
+  // stays and the 2D Core keeps to its other places.
+  const handsReady=()=>emptyHands?.dataset.ready==='true'&&!coreHidden&&!!host.dataset.glProgram&&!host.dataset.glReason&&host.dataset.render!=='static';
+  function showHands(now){
+    if(!portrait)return;
+    const on=handsLive({dock:dockId,ready:handsReady(),drawn:coreDrawn,hidden:coreHidden,dragging:!!drag?.moving,arrival:transit?(now-transit.start)/transit.time:1});
+    // The held Core's canvas lives inside the picture, so it scrolls with him and
+    // can never lag behind or travel across him. The button stays where it is.
+    const gl=slot&&(slot.querySelector('.core-gl')||orb.querySelector('.core-gl'));
+    if(gl&&(on!==handsOn||glDock!==dockId)){
+      // Assembly and materialising play only while motion is on.
+      gl.style.animation=motion?'':'none';
+      if(on!==handsOn){
+        // Only the first hold assembles; on a return the Core is simply there.
+        slot.removeAttribute('data-assemble');assembleDue=on&&motion&&!assemblyUsed;assemblyUsed||=on;
+        if(on){handsBegun=true;slot.appendChild(gl);}else orb.insertBefore(gl,canvas);
+        slot.toggleAttribute('data-held',on);host.toggleAttribute('data-held',on);
+      }
+      glDock=dockId;
+      // Paused, no later frame would redraw the canvas in its new place.
+      renderCore(now);
+    }
+    // The first hold assembles once enough of the hands can be seen.
+    if(assembleDue&&motion&&handsShare>=.55){assembleDue=false;slot.setAttribute('data-assemble','');}
+    if(on!==handsOn){handsOn=on;portrait.toggleAttribute('data-live',on);}
+  }
+  // Whether any of the picture itself is still below the header.
+  const pictureSeen=()=>{const r=frame.getBoundingClientRect();return r.bottom>$('.header').getBoundingClientRect().bottom&&r.top<innerHeight;};
+  // Only the spill and the held canvas are restyled, and only during a morph.
+  function dressHands(from,to,blend){
+    const look=handsLook(from,to,blend),key=Object.values(look).join();
+    if(key===dressed)return;dressed=key;
+    spill.style.setProperty('--spill-a',look.inner);spill.style.setProperty('--spill-b',look.outer);spill.style.setProperty('--spill-c',look.edge);
+    slot.style.setProperty('--fit',look.scale);slot.style.setProperty('--lift',look.lift+'%');
+  }
+  const portraitSeen=()=>{const r=portrait?.getBoundingClientRect();return !!r&&r.bottom>0&&r.top<innerHeight;};
+  // The landing ring shows only with the Core inside it, and the slot itself
+  // shrinks, or gives up its room, where the end of the page cannot hold it.
+  const landing=$('.contact-dock');
+  let fitQueued=0,fitWidth=0,fitHeight=0;
+  // Resizing fits at most once a frame.
+  function queueFit(){if(!fitQueued)fitQueued=requestAnimationFrame(()=>{fitQueued=0;if(!fitHolds())fitContact();invalidate();});}
+  // A phone address bar changes only the height, by little. A full-size slot
+  // that still fits would come out the same, so it is read and left alone.
+  function fitHolds(){
+    if(!landing||landing.style.width||landing.style.display||innerWidth!==fitWidth||Math.abs(innerHeight-fitHeight)>140)return false;
+    const r=landing.getBoundingClientRect();
+    return !!r.width&&fitDock(r.width,r.top+scrollY-Math.max(0,root.scrollHeight-innerHeight),$('.header').offsetHeight+6)===r.width;
+  }
+  function fitContact(){
+    if(!landing)return;
+    fitWidth=innerWidth;fitHeight=innerHeight;
+    landing.style.width=landing.style.display='';
+    const head=$('.header').offsetHeight,natural=landing.getBoundingClientRect().width;
+    // Repeated: a section at its minimum height moves the slot only half as far.
+    for(let pass=0;pass<8;pass++){
+      const r=landing.getBoundingClientRect();if(!r.width)return;
+      const end=r.top+scrollY-Math.max(0,root.scrollHeight-innerHeight);
+      const fit=fitDock(r.width,end,head+6);
+      if(fit>=r.width)return;
+      if(!fit)break;
+      landing.style.width=fit+'px';
+    }
+    // The last screen cannot hold it. It still docks while the section is read,
+    // unless no screen position could show it whole.
+    landing.style.width='';
+    if(natural>innerHeight-head-8)landing.style.display='none';
+  }
   function chooseDock(){
     const header=$('.header').getBoundingClientRect(),top=Math.max(0,header.bottom),h=innerHeight,w=document.documentElement.clientWidth;
     const hr=rect('hero'),sr=rect('services'),dr=rect('demo'),cr=rect('contact'),rr=rect('rail'),nr=rect('header');
@@ -78,6 +222,12 @@
       const cy=Math.max(top+s*.5+1,hr.top+hr.height*.5);
       return ['hero',{left:mid-s/2,top:cy-s/2,width:s,height:s}];
     }
+    const gr=stage&&rect('hands'),focused=document.activeElement===orb;
+    handsShare=gr?slotSeen(gr,top,h):0;
+    const lead=gr?gr.height*HANDS_LEAD:0,near=!!gr&&handsBegun&&motion&&slotSeen(gr,top-lead,h+lead)>0;
+    const picture=gr&&pictureDock(handsShare,{ready:handsReady(),held:dockId==='hands'||focused,moving:motion,near});
+    // At rest a focused Core keeps only its focus ring, around the still one.
+    if(picture&&!coreHidden)return [picture,gr];
     if(visible(dr,top+4,h-4))return ['demo',dr];
     if(visible(cr,top+4,h-4))return ['contact',cr];
     if(forceDock&&forceDock!=='header'&&forceDock!=='rail'){
@@ -104,11 +254,9 @@
     if(prior!==id){
       const safeRail=innerWidth>=780&&prior&&next.x>innerWidth*.44&&pose.x>innerWidth*.44;
       const close=Math.hypot(pose.x-next.x,pose.y-next.y)<140;
-      if(safeRail||close){
-        transit={from:{...pose},start:now,kind:safeRail?'rail':'near',to:id};
-      }else{
-        transit={from:{...pose},start:now,kind:'fade',to:id};
-      }
+      // To and from the picture nothing travels: it goes and reappears.
+      if(!mayTravel(prior,id,portraitSeen())){snap(next);return;}
+      transit={from:{...pose},start:now,time:480,kind:safeRail?'rail':close?'near':'fade',to:id};
     }
   }
   function syncLayout(now){
@@ -121,18 +269,22 @@
     if(host.style.transform!==css)host.style.transform=css;
     if(host.style.opacity!==String(opacity))host.style.opacity=String(opacity);
     if(host.dataset.dock!==dockId)host.dataset.dock=dockId;
+    if(landing&&landing.hasAttribute('data-docked')!==(dockId==='contact'&&!coreHidden))landing.toggleAttribute('data-docked');
     const size=s<155?'small':'large';
     if(host.dataset.size!==size)host.dataset.size=size;
     if(host.dataset.transit!==String(travel))host.dataset.transit=String(travel);
   }
   function canAnimate(){return motion&&!document.hidden&&!dialog.open&&!inquiry.open&&!$('#storefront-image-dialog').open;}
   function updatePosition(now,dt){
+    // The portrait tilts under the pointer: follow it so hands and Core never part.
+    if(dockId==='hands'&&canAnimate())layoutDirty=true;
     if(layoutDirty||!target||now<scrollUntil)syncLayout(now);
     if(!target)return;
     if(drag?.moving){stylePose({x:drag.x,y:drag.y,s:drag.size},1);return;}
     if(!motion||dt>.20||!canAnimate()){snap(target);stylePose(pose);return;}
+    if(transit&&portraitSeen())snap(target);
     if(transit){
-      const u=clamp((now-transit.start)/480,0,1),e=u===1?1:1-(1+18*u*.48)*Math.exp(-18*u*.48),f=transit.from;
+      const u=clamp((now-transit.start)/transit.time,0,1),e=u===1?1:1-(1+18*u*.48)*Math.exp(-18*u*.48),f=transit.from;
       if(transit.kind==='fade'){
         // Fade and relocate without passing an interactive target over text.
         if(u<.47){pose={x:f.x,y:f.y,s:f.s*(1-.55*e)};stylePose(pose,1-u/.47,true);}
@@ -155,27 +307,48 @@
     if(el.width!==w)el.width=w;if(el.height!==h)el.height=h;
     return [w,h];
   }
+  // The median of a run of 2D paints decides, so one busy moment does not.
+  let flatCosts=[],flatSlow=false;
+  function judgeFlat(cost){
+    flatCosts.push(cost);if(flatCosts.length<24)return;
+    flatSlow=[...flatCosts].sort((a,b)=>a-b)[12]>45;flatCosts=[];
+    if(flatSlow)host.dataset.render='static';
+  }
   function renderCore(now){
-    if(!ctx||coreHidden)return;
-    // Change drawing buffer only across resolution buckets, not every transit frame.
+    if(coreHidden)return;
     const scrolling=now<scrollUntil&&!drag?.moving;
-    const sz=drag?.moving?drag.size:pose.s,bucket=scrolling?154:sz>440?650:sz>150?370:150;
-    const [w]=resizeCanvas(canvas,bucket,bucket,sz>440?740000:238144);
+    const sz=drag?.moving?drag.size:pose.s;
     const px=pointer?clamp((pointer.x-pose.x)/Math.max(200,pose.s),-1,1):0,py=pointer?clamp((pointer.y-pose.y)/Math.max(200,pose.s),-1,1):0;
     yaw+=(manualYaw+px*.53-yaw)*.16;pitch+=(manualPitch+py*.42-pitch)*.16;
-    let next=hovered>=0?hovered+1:dockId==='hero'?0:dockId==='demo'?current+1:selected+1;
+    let next=hovered>=0?hovered+1:dockId==='hands'?handsForm(handsTime):dockId==='hero'?0:dockId==='demo'?current+1:selected+1;
     if(drag?.moving)next=drop?(drop.matches('[data-core-module]')?+drop.dataset.coreModule:cards.indexOf(drop))+1:0;
     if(next!==shape){previousShape=shape;shape=next;morphStart=now;host.dataset.shape=String(shape);}
+    if(arrives(drawnDock,dockId)&&hovered<0)previousShape=shape;
+    drawnDock=dockId;
     const u=motion?clamp((now-morphStart)/460,0,1):1;
+    const blend=u*u*(3-2*u);
+    // The light on hands and sweater breathes with the Core's own heart.
+    if(spill&&dockId==='hands'){spill.style.opacity=(.8+.2*Math.sin(time*2.2)).toFixed(3);dressHands(previousShape,shape,blend);}
+    if(gl3d?.draw({size:sz,time,yaw,pitch,shape,prev:previousShape,blend,now,animating:canAnimate(),hero:dockId==='hero'})){coreDrawn=true;if(flatSlow){flatSlow=false;host.dataset.render='canvas';}return;}
+    // WebGL first, then the 2D Core with the same forms. The poster is left for a
+    // missing 2D context or a 2D Core that is itself measurably too slow.
+    if(!ctx||flatSlow)return;
     try{
-      paintCore(ctx,w,time,yaw,pitch,shape,previousShape,u*u*(3-2*u),scrolling||sz<=160);
+      // Change drawing buffer only across resolution buckets, not every transit frame.
+      const bucket=scrolling?154:sz>440?650:sz>150?370:150;
+      const [w]=resizeCanvas(canvas,bucket,bucket,sz>440?740000:238144);
+      const began=performance.now();
+      paintCore(ctx,w,time,yaw,pitch,shape,previousShape,blend,scrolling||sz<=160);coreDrawn=true;
+      if(canAnimate())judgeFlat(performance.now()-began);
     }catch{ctx=null;host.dataset.render='static';}
   }
   function renderBG(){
-    if(!bgctx)return;
+    if(!bgctx||root.dataset.world==='on')return;
     const [w,h]=resizeCanvas(bg,Math.max(1,innerWidth),Math.max(1,innerHeight),1500000);
     const mid=drag?.moving?drag:pose;
-    try{paintBackground(bgctx,w,h,time,mouse,{x:(mid.x||innerWidth*.7)*w/innerWidth,y:(mid.y||innerHeight*.4)*h/innerHeight});}catch{bgctx=null;bg.hidden=true;}
+    // Parallax depth follows the scroll only while motion is enabled.
+    if(motion)depth=scrollY;
+    try{paintBackground(bgctx,w,h,time,mouse,{x:(mid.x||innerWidth*.7)*w/innerWidth,y:(mid.y||innerHeight*.4)*h/innerHeight},depth*h/innerHeight);}catch{bgctx=null;bg.hidden=true;}
   }
   function schedule(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick);}
   function tick(now){
@@ -184,19 +357,31 @@
     updatePosition(now,dt);
     const animate=canAnimate();
     if(animate)time+=Math.min(.07,dt)*.71;
+    // A design he was hardly shown is not used up: leaving then makes no step.
+    const before=handsTurned;
+    [handsTurned,handsTime]=handsTurn(handsTurned,handsTime,turnDock,{dock:dockId,motion:animate,seen:handsTurned!==1||dockId==='hands'||handsShown<HANDS_SHOWN||pictureSeen()});turnDock=dockId;
+    if(before!==1&&handsTurned===1)handsShown=0;
+    handsShown=handsShownFor(handsShown,dt,{live:handsOn,animating:animate,share:handsShare});
+    handsTime=handsClock(handsTime,dt,{dock:dockId,live:handsOn&&handsShare>=.5,animating:animate,dragging:!!drag?.moving,hovered,full:!!gl3d?.stats.full()});
     if(dirty||animate&&now-paintAt>=(dockId==='hero'?32:52)){renderCore(now);paintAt=now;}
-    if(dirty||animate&&now-bgAt>=66){renderBG();bgAt=now;}
+    if(dirty||animate&&now-bgAt>=(now<scrollUntil?30:66)){renderBG();bgAt=now;}
+    showHands(now);
     dirty=false;
     if(animate||drag||transit||layoutDirty)schedule();else last=0;
   }
   function invalidate(){layoutDirty=true;dirty=true;if(!motion&&!document.hidden&&!drag?.moving){syncLayout(performance.now());if(target){snap(target);stylePose(pose);}}schedule();}
-  function setMotion(on){motion=on;scrollUntil=0;root.dataset.motion=on?'on':'off';motionButton.title=on?'Pause motion':'Enable motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(on));if(!on){transit=null;pointer=null;mouse={x:.5,y:.5};yaw=pitch=0;if(demo.dataset.result==='running')renderSimulation($('#order-scenario').value);}invalidate();}
-  function setHidden(on){coreHidden=on;host.hidden=on;updateHint();root.toggleAttribute('data-orb-hidden',on);visibilityButton.textContent=on?'Show floating Core':'Hide floating Core';visibilityButton.setAttribute('aria-pressed',String(on));invalidate();}
+  // Words can move without the page changing height: tell the text caps.
+  const wordsMoved=()=>dispatchEvent(new Event('wordsmoved'));
+  function setMotion(on){motion=on;scrollUntil=0;if(!on)slot?.removeAttribute('data-assemble');
+    // Turning motion back on gives a Core stilled by a slow moment one more try.
+    if(on&&flatSlow){flatSlow=false;flatCosts=[];host.dataset.render='canvas';}
+    root.dataset.motion=on?'on':'off';motionButton.title=on?'Pause motion':'Enable motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(on));if(!on){transit=null;pointer=null;mouse={x:.5,y:.5};yaw=pitch=0;if(demo.dataset.result==='running')renderSimulation($('#order-scenario').value);}invalidate();}
+  function setHidden(on){coreHidden=on;host.hidden=on;updateHint();root.toggleAttribute('data-orb-hidden',on);visibilityButton.textContent=on?'Show floating Core':'Hide floating Core';visibilityButton.setAttribute('aria-pressed',String(on));fitContact();invalidate();}
   function clearDrop(){if(drop)drop.removeAttribute('data-drop');drop=null;}
   function select(index){
     if(!Number.isInteger(index)||index<0||index>=services.length)return;
     selected=index;links.forEach((a,i)=>a.dataset.active=String(i===index));cards.forEach((a,i)=>a.dataset.selected=String(i===index));
-    $$('.service .service-choice').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));dirty=true;schedule();
+    $$('.service .service-choice').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));dirty=true;schedule();wordsMoved();
   }
   function openDialog(el,trigger){if(!canDialog)return;cancelDrag();if(el!==dialog&&dialog.open)dialog.close();el._returnFocus=trigger||document.activeElement;if(!el.open)el.showModal();invalidate();}
   function closeDialog(el){if(el.open)el.close();}
@@ -228,7 +413,7 @@
     if(!fromList||r.top<$('.header').offsetHeight||r.bottom>innerHeight+60)go(innerWidth>1000&&innerHeight>=835?'#services':'#workflow-demo');
   }
   function resetCore(){
-    cancelDrag();hovered=-1;setExample(0);forceDock=null;time=0;yaw=pitch=manualYaw=manualPitch=0;
+    cancelDrag();hovered=-1;setExample(0);forceDock=null;time=0;handsTime=handsTurned=0;handsBegun=assemblyUsed=false;yaw=pitch=manualYaw=manualPitch=0;
     links.forEach(a=>a.dataset.active='false');setHidden(false);closeDialog(dialog);go('#top');
   }
   function targetAt(x,y){
@@ -279,12 +464,12 @@
   window.addEventListener('scroll',()=>{if(drag)cancelDrag();forceDock=null;
     if(canAnimate()){scrollUntil=performance.now()+100;layoutDirty=true;schedule();}
     else invalidate();},{passive:true});
-  window.addEventListener('resize',()=>{cancelDrag();invalidate();},{passive:true});
+  window.addEventListener('resize',()=>{cancelDrag();queueFit();invalidate();},{passive:true});
   window.visualViewport?.addEventListener('resize',invalidate,{passive:true});
   window.addEventListener('hashchange',invalidate);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else invalidate();});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();cancelDrag();}});
-  reduced.addEventListener?.('change',e=>setMotion(!e.matches));
+  reduced.addEventListener?.('change',e=>{if(e.matches)handsTime=handsTurned=0;setMotion(!e.matches);});
   for(const [i,a] of links.entries()){
     a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();hovered=-1;activate(i);});
     a.addEventListener('pointerenter',()=>{hovered=i;dirty=true;schedule();});a.addEventListener('pointerleave',()=>{hovered=-1;dirty=true;schedule();});
@@ -298,7 +483,7 @@
   function renderSimulation(scenario){
     clearRun();outcome=scenario;const result=runExample(current,scenario);demo.dataset.result=scenario;$('#start-value').textContent=result.before;$('#remaining-stock').textContent=result.stock;
     $$('.trace li').forEach((li,i)=>{li.dataset.state=result.states[i];li.querySelector('small').textContent=result.details[i];});
-    $('#workflow-result').textContent=result.message;dirty=true;schedule();
+    $('#workflow-result').textContent=result.message;dirty=true;schedule();wordsMoved();
   }
   $('#run-order').addEventListener('click',()=>{
     select(current);const scenario=$('#order-scenario').value;renderSimulation('idle');
@@ -338,7 +523,10 @@
   for(const b of $$('[data-close]'))b.addEventListener('click',()=>closeDialog($('#'+b.dataset.close)));
   for(const a of $$('[data-menu-link]'))a.addEventListener('click',()=>closeDialog(dialog));
   for(const el of [dialog,inquiry]){
-    el.addEventListener('close',()=>{copySequence++;const prior=el._returnFocus;if(!dialog.open&&!inquiry.open){if(prior?.isConnected&&!prior.closest('dialog')&&!prior.hidden&&prior.getClientRects().length)prior.focus({preventScroll:true});else menuButton.focus({preventScroll:true});}invalidate();});
+    el.addEventListener('close',()=>{copySequence++;const prior=el._returnFocus;if(!dialog.open&&!inquiry.open){if(prior?.isConnected&&!prior.closest('dialog')&&!prior.hidden&&prior.getClientRects().length){
+        // A resting Core is invisible until it holds focus: show it first.
+        if(prior===orb&&host.dataset.dock==='rest')host.dataset.dock='';
+        prior.focus({preventScroll:true});}else menuButton.focus({preventScroll:true});}invalidate();});
     el.addEventListener('click',e=>{if(e.target===el){const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close();}});
   }
   const imageDialog=$('#storefront-image-dialog');imageDialog.addEventListener('close',invalidate);
@@ -351,6 +539,7 @@
   host.dataset.render=ctx?'canvas':'static';if(!canDialog){orb.setAttribute('aria-label','Go to services');orb.removeAttribute('aria-haspopup');orb.addEventListener('click',()=>go('#services'));}
   bg.hidden=!bgctx;
   const coarse=matchMedia('(pointer: coarse)');
+  if(ctx&&window.CoreGL)gl3d=window.CoreGL.create({host,before:canvas,coarse:coarse.matches||innerWidth<700,onState:()=>{dirty=layoutDirty=true;schedule();}});
   function updateHint(){$('#core-hint').textContent=coreHidden?'Choose a service':coarse.matches?'Tap a service to try it':'Drag the Core to a service';}
   coarse.addEventListener?.('change',updateHint);updateHint();
   const navLinks=$$('nav a');
@@ -359,5 +548,6 @@
     navLinks.forEach(a=>{const r=$(a.hash).getBoundingClientRect();if(r.top<=pos&&r.bottom>=pos)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   }
   addEventListener('scroll',highlightNav,{passive:true});highlightNav();
+  makeStage();fitContact();document.fonts?.ready.then(()=>{fitContact();invalidate();});
   setMotion(!reduced.matches);setExample(0);links.forEach(a=>a.dataset.active='false');
 })();

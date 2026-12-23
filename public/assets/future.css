@@ -1,0 +1,217 @@
+/* Instrument layer: the visual system around the Core. Decoration only.
+   It adds no words, never takes pointer events and sits still when motion is off. */
+:root{--iris:linear-gradient(105deg,#72f6dc,#71c6ff 36%,#c09bff 68%,#72f6dc);--hair:#8fb4e82e;--cut:4px 20px 4px 20px}
+::selection{background:#72f6dc;color:#04121a}
+
+/* The larger decorative layers are switched on (.hud) after the first paint,
+   so they never delay the words. */
+
+/* Which Core surface is on screen */
+.moving-core[data-engine=webgl] #core-canvas{display:none}
+.moving-core:not([data-engine=webgl]) .core-gl{display:none}
+
+/* Atmosphere */
+:where(.hud) .depth-background::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#9fc4ff05 0 1px,transparent 1px 4px),radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,#02030aa8)}
+.hero:before{background:radial-gradient(ellipse 23% 44% at 75% 45%,#0b4a6630,transparent),radial-gradient(ellipse 20% 36% at 79% 60%,#3d1d8a30,transparent)}
+@media(min-width:1100px){
+  :where(.hud) body::after{content:"";position:fixed;inset:12px;pointer-events:none;z-index:19;opacity:.55;
+    background:
+      linear-gradient(#72f6dc,#72f6dc) 0 0/22px 1px,linear-gradient(#72f6dc,#72f6dc) 0 0/1px 22px,
+      linear-gradient(#72f6dc,#72f6dc) 100% 0/22px 1px,linear-gradient(#72f6dc,#72f6dc) 100% 0/1px 22px,
+      linear-gradient(#8fb4ff,#8fb4ff) 0 100%/22px 1px,linear-gradient(#8fb4ff,#8fb4ff) 0 100%/1px 22px,
+      linear-gradient(#8fb4ff,#8fb4ff) 100% 100%/22px 1px,linear-gradient(#8fb4ff,#8fb4ff) 100% 100%/1px 22px,
+      repeating-linear-gradient(180deg,#8fb4e855 0 1px,transparent 1px 9px) 100% 50%/7px 180px,
+      repeating-linear-gradient(180deg,#8fb4e855 0 1px,transparent 1px 9px) 0 50%/7px 180px;
+    background-repeat:no-repeat}
+}
+
+/* Header */
+.header{background:linear-gradient(#060811f2,#060811cc)}
+.nav:after{background:linear-gradient(90deg,transparent,#72f6dc66 18%,#71c6ff33 42%,#c09bff55 70%,transparent)}
+nav a{position:relative;padding-block:4px}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--iris);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+nav a:hover::after,nav a[aria-current]::after{transform:scaleX(1)}
+
+/* Type */
+h1{filter:drop-shadow(0 0 34px #4f8cff2e)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{background:linear-gradient(176deg,#fff 24%,#d3e6ff 48%,#8fb9e8 60%,#f4fbff 74%,#b9c8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.05em}
+  h1 span{-webkit-text-fill-color:var(--accent)}
+}
+.section .eyebrow:not(:has(.signal))::before,.contact .eyebrow::before,.command-head .eyebrow::before{content:"";flex:none;width:30px;height:9px;border:1px solid currentColor;border-right:0;background:linear-gradient(currentColor,currentColor) 8px 50%/22px 1px no-repeat;opacity:.8}
+
+/* Controls */
+.button,.nav-resume{border-radius:3px 15px 3px 15px;position:relative}
+.nav-resume,.secondary{border-color:#5a78a866;background:#0c1428b3}
+.primary{background:linear-gradient(105deg,#72f6dc,#8fe6ff 55%,#72f6dc);box-shadow:0 0 0 1px #b8fff055,0 8px 40px #3fe8cc33}
+.primary:hover{background:linear-gradient(105deg,#acfdeb,#c5f1ff);box-shadow:0 0 0 1px #d8fff7,0 10px 48px #3fe8cc59}
+textarea,select{border-radius:3px 12px 3px 12px}
+
+/* Hero cradle: calibrated dial behind the artifact */
+/* Paint containment keeps the turning squares from widening the page. */
+.core-stage{contain:paint}
+:where(.hud) .core-stage::before,:where(.hud) .core-stage::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+:where(.hud) .core-stage::before{inset:0;background:repeating-conic-gradient(#9ccaff66 0 .35deg,transparent .35deg 6deg);-webkit-mask:radial-gradient(closest-side,transparent 95.4%,#000 95.8% 98.6%,transparent 99%);mask:radial-gradient(closest-side,transparent 95.4%,#000 95.8% 98.6%,transparent 99%);animation:dial 140s linear infinite}
+:where(.hud) .core-stage::after{inset:1.2%;background:conic-gradient(from 20deg,transparent 0 8%,#72f6dc 8% 17%,transparent 17% 45%,#c09bff 45% 51%,transparent 51% 72%,#71c6ff 72% 88%,transparent 88%);-webkit-mask:radial-gradient(closest-side,transparent 98.9%,#000 99.2% 99.8%,transparent);mask:radial-gradient(closest-side,transparent 98.9%,#000 99.2% 99.8%,transparent);opacity:.7;animation:dial 60s linear infinite reverse}
+@keyframes dial{to{transform:rotate(1turn)}}
+/* Nothing keeps turning behind an open dialog. */
+html:has(dialog[open]) *::before,html:has(dialog[open]) *::after{animation-play-state:paused!important}
+.core-links a{border-radius:3px 13px 3px 13px;background:linear-gradient(120deg,#0b1225e6,#0a1020bd);border-color:color-mix(in srgb,var(--tone) 34%,transparent);box-shadow:inset 2px 0 0 color-mix(in srgb,var(--tone) 75%,transparent),0 8px 26px #0006}
+.core-caption .core-label::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+
+/* Technology strip */
+.hero-stack:before{background:linear-gradient(90deg,transparent,#72f6dc59,#c09bff45,transparent)}
+.hero-stack>span{position:relative}
+.hero-stack>span:not(:last-child)::before{content:"";position:absolute;top:-33px;left:50%;width:1px;height:11px;background:linear-gradient(#72f6dc,transparent)}
+@media(max-width:760px){.hero-stack>span::before{display:none}}
+
+/* Section seams */
+.section:before,.contact:before{height:7px;background:
+  linear-gradient(90deg,#72f6dc,#72f6dc) 0 0/54px 2px no-repeat,
+  repeating-linear-gradient(90deg,#8fb4e866 0 1px,transparent 1px 8px) 66px 0/96px 5px no-repeat,
+  linear-gradient(90deg,#46608a99,#46608a33 60%,transparent) 0 0/100% 1px no-repeat}
+
+/* Holographic panels */
+.project-small,.skill,.project.featured{border:1px solid var(--hair);border-radius:var(--cut);background:linear-gradient(158deg,#111c38c9,#080d1dd4 58%,#0d1030c9);box-shadow:inset 0 1px 0 #cfe6ff14,0 24px 60px -30px #000}
+.project-small{padding:30px 24px 24px}
+.project-small:before{left:24px;background:var(--iris)}
+.project-small:hover:before,.project-small:focus-within:before{width:calc(100% - 48px)}
+.skill{padding:24px 26px;position:relative}
+.skill-grid{gap:22px}
+.project.featured{padding:clamp(16px,2.4vw,32px);position:relative}
+.project-grid{margin-top:34px}
+.tags span{background:#14213f;border:1px solid #7fa6d926;border-radius:2px 8px 2px 8px}
+.holo{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;--mx:80%;--my:0%}
+:where(.hud) .holo::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from 210deg at var(--mx) var(--my),#72f6dc,#71c6ff 18%,#c09bff 34%,#ff9fd2 42%,transparent 55% 72%,#72f6dc);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.3;transition:opacity .25s}
+:where(.hud) .holo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(420px circle at var(--mx) var(--my),#b4e6ff1c,#9d8bff0d 34%,transparent 62%),linear-gradient(112deg,transparent calc(var(--mx) - 22%),#8fffe60d calc(var(--mx) - 8%),#c09bff12 var(--mx),transparent calc(var(--mx) + 15%));opacity:0;transition:opacity .25s}
+[data-holo]:hover>.holo::before,[data-holo]:focus-within>.holo::before{opacity:1}
+[data-holo]:hover>.holo::after{opacity:1}
+[data-holo]:hover{box-shadow:inset 0 1px 0 #cfe6ff1f,0 30px 70px -28px #000,0 0 46px -12px #4f9dff45}
+.tilt-card{transition:transform .2s ease-out,box-shadow .25s,background .24s}
+.service .holo{display:none}
+.service{transform-style:flat}
+
+/* Portrait: a projected identity panel */
+.about-portrait{border-radius:4px 26px 4px 26px}
+.about-portrait-image{position:relative;overflow:hidden;border-radius:inherit}
+.about-portrait img{border-radius:inherit}
+/* Nothing tints the face: the pointer glint stays off the portrait. */
+.about-portrait .holo::after{display:none}
+.about-portrait figcaption{border-radius:0 0 26px 4px}
+.about-portrait .holo::before{opacity:.75}
+:where(.hud) .about-portrait::before{content:"";position:absolute;inset:-12px;pointer-events:none;background:
+  linear-gradient(#72f6dc,#72f6dc) 0 0/26px 1px,linear-gradient(#72f6dc,#72f6dc) 0 0/1px 26px,
+  linear-gradient(#c09bff,#c09bff) 100% 100%/26px 1px,linear-gradient(#c09bff,#c09bff) 100% 100%/1px 26px;background-repeat:no-repeat}
+
+/* Demo console */
+.workflow-demo{border-radius:4px 28px 4px 28px;position:relative;box-shadow:inset 0 0 0 1px #02050d,0 0 60px -26px var(--tone)}
+.workflow-demo::before{content:"";position:absolute;top:-1px;left:34px;width:min(36%,220px);height:2px;background:linear-gradient(90deg,var(--tone),transparent)}
+.inventory>span{border:1px solid var(--hair);border-radius:2px 12px 2px 12px}
+.trace-light{border-radius:3px;transform:rotate(45deg);width:12px;height:12px}
+
+/* Career timeline and records */
+.experience{position:relative}
+.experience::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;transform:rotate(45deg);background:var(--bg);border:1px solid var(--accent);box-shadow:0 0 12px #72f6dc88}
+.experience::after{content:"";position:absolute;left:12px;top:-1px;width:56px;height:1px;background:linear-gradient(90deg,#72f6dc,transparent)}
+
+/* Contact: landing ring for the Core */
+html[data-core-ready] .contact-dock{position:relative;contain:paint}
+:where(.hud) .contact-dock::before,:where(.hud) .contact-dock::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+:where(.hud) .contact-dock::before{inset:0;background:repeating-conic-gradient(#9ccaff55 0 .5deg,transparent .5deg 7.5deg);-webkit-mask:radial-gradient(closest-side,transparent 92%,#000 93% 98%,transparent 99%);mask:radial-gradient(closest-side,transparent 92%,#000 93% 98%,transparent 99%);animation:dial 90s linear infinite}
+:where(.hud) .contact-dock::after{inset:3.5%;border:1px solid #72f6dc2e}
+@media(max-width:760px){html[data-core-ready] .contact-dock{position:absolute}}
+
+/* Dialogs */
+dialog{border-radius:4px 26px 4px 26px;border-color:#6f9bd24d;background:linear-gradient(165deg,#0e1730,#080d1d 60%,#100d2b);box-shadow:0 28px 100px #000d,0 0 60px -20px #4f9dff55}
+.command-grid button{border-radius:3px 14px 3px 14px}
+.storefront-image-link{border:1px solid var(--hair);border-radius:3px 18px 3px 18px}
+
+/* Start-up: an aperture sweeps open over a page that is already readable */
+.boot{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;opacity:0;animation:boot 1.15s ease-out both}
+.boot i{position:absolute;display:block}
+.boot i:nth-child(1){left:0;right:0;top:0;height:2px;background:var(--iris);box-shadow:0 0 26px 6px #72f6dc55;animation:sweep 1s cubic-bezier(.3,.6,.2,1) both}
+.boot i:nth-child(2),.boot i:nth-child(3){left:50%;top:50%;width:60vmin;height:60vmin;margin:-30vmin;border:1px solid #72f6dc;border-radius:50%;animation:open 1.1s cubic-bezier(.15,.7,.2,1) both}
+.boot i:nth-child(3){border-color:#c09bff;border-style:dashed;animation-delay:.12s}
+@keyframes boot{0%{opacity:0}12%{opacity:.85}70%{opacity:.6}100%{opacity:0}}
+@keyframes sweep{from{transform:translateY(0)}to{transform:translateY(100vh)}}
+@keyframes open{from{transform:scale(.12) rotate(0)}to{transform:scale(2.3) rotate(70deg)}}
+
+@media(max-width:760px){
+  .project-small{padding:24px 18px 20px}.project-small:before{left:18px}.project-small:hover:before,.project-small:focus-within:before{width:calc(100% - 36px)}
+  .skill{padding:20px 18px}.skill-grid{gap:14px}.project.featured{padding:12px}
+  :where(.hud) .about-portrait::before{inset:-8px}.project-grid{gap:18px}
+}
+@media(prefers-reduced-motion:reduce){.boot{display:none}}
+
+@media(max-width:760px){.about .eyebrow{align-self:start}}
+
+.eyebrow,.core-label,.status,.date,.credential time{font-variant-ligatures:none}
+
+/* The artifact materialises once its shader is ready. */
+.moving-core[data-engine=webgl] .core-gl{animation:materialise .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes materialise{from{opacity:.15;transform:scale(.9);filter:brightness(2)}to{opacity:1;transform:none;filter:none}}
+@media(forced-colors:active){h1{background:none;-webkit-text-fill-color:currentColor}h1 span{-webkit-text-fill-color:currentColor}.holo,.boot{display:none}}
+
+/* Service labels float above the artifact so its highlights never cross their text. */
+.hero,.core-card{isolation:auto}
+.core-card .core-links{z-index:13}
+.core-card .core-links a{background:linear-gradient(120deg,#0b1225f2,#0a1020e6)}
+
+
+
+/* The living portrait: a picture stage in the picture's own proportions, so the
+   slot between the hands stays put whatever the frame crops. */
+.about-portrait-image{max-height:530px}
+.hands-stage{position:relative;margin-top:min(0px,calc((530px - 125%) * .3))}
+.about-portrait .hands-stage img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/5;border-radius:0}
+html[data-motion] .about-portrait:hover .hands-stage img{transform:none}
+.hands-stage .hands-empty{position:absolute;inset:0;height:100%;opacity:0;transition:opacity .22s .06s}
+.about-portrait[data-live] .hands-empty{opacity:1;transition:opacity .3s}
+.hands-spill{position:absolute;left:19%;width:63%;top:50%;height:31%;pointer-events:none;visibility:hidden;background:radial-gradient(closest-side,var(--spill-a,#4fd8c02e),var(--spill-b,#8a74ff1c) 55%,var(--spill-c,#8a74ff00))}
+.about-portrait[data-live] .hands-spill{visibility:visible}
+html[data-core-ready] .hands-dock{display:block;position:absolute;left:32.1%;top:48.1%;width:37%;aspect-ratio:1}
+.hands-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-width:2.2;stroke-linecap:round;will-change:transform}
+.hands-lines path,.hands-lines circle{stroke:#72f6dc;opacity:.42}
+.hands-lines .v{stroke:#c09bff;opacity:.4}
+.hands-lines .faint{opacity:.2}
+.hands-lines .node{fill:#bff8ff;stroke:none;opacity:.7}
+.hands-lines .draw{stroke-dasharray:1;stroke-dashoffset:0}
+html[data-motion=on] .about-portrait[data-seen=false] .draw{stroke-dashoffset:1}
+html[data-motion=on] .about-portrait[data-seen=false] .node{opacity:0}
+html[data-motion=on] .about-portrait[data-seen=true] .draw{transition:stroke-dashoffset 1.7s cubic-bezier(.4,.1,.2,1)}
+html[data-motion=on] .about-portrait[data-seen=true] .node{transition:opacity .5s 1.5s}
+html[data-motion=on] .about-portrait[data-seen=true] .draw:nth-of-type(2n){transition-delay:.3s}
+html[data-motion=on] .about-portrait[data-seen=true] .draw:nth-of-type(3n){transition-delay:.6s}
+html:has(dialog[open]) .hands-lines *{transition:none!important}
+@media(max-width:760px){.hands-lines .extra{display:none}}
+@media(forced-colors:active){.hands-lines,.hands-spill{display:none}}
+
+/* One Core. While the still one shows, the floating one rests; between the
+   hands the live one assembles in place, inside the slot, and never flies. */
+.moving-core[data-dock=rest]{visibility:hidden}
+/* Keyboard focus stays on the resting Core: its ring shows, its picture does not. */
+.moving-core[data-dock=rest] .core-orb:focus-visible{visibility:visible;inset:0;width:100%;height:100%}
+.moving-core[data-dock=rest] .core-orb>*{visibility:hidden}
+.moving-core[data-dock=rest] .core-gl{animation:none}
+.moving-core[data-held] .core-orb:focus-visible{outline:none}
+html:has(#core-orb:focus-visible) .hands-dock[data-held]{outline:3px solid #bff8ff;border-radius:50%}
+.about-portrait .hands-dock{z-index:3}
+.hands-dock .core-gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;scale:var(--fit,1);translate:0 var(--lift,0%)}
+/* The still picture gives way in the same frame the live Core is first painted. */
+.about-portrait[data-live] .hands-empty{transition:none}
+html[data-motion=on] .hands-dock[data-assemble] .core-gl{animation:assemble .62s cubic-bezier(.2,.7,.2,1)}
+html[data-motion=on] .hands-dock[data-assemble]::after{content:"";position:absolute;inset:13%;border-radius:50%;opacity:0;pointer-events:none;border:1.5px solid #bff8ff;box-shadow:0 0 6px #72f6dcaa,inset 0 0 26px #8a74ffaa;animation:assemble-ring .7s cubic-bezier(.3,.6,.3,1)}
+@keyframes assemble{from{opacity:.4;transform:scale(.35) rotate(-40deg);filter:brightness(3)}55%{opacity:1;filter:brightness(1.8)}to{opacity:1;transform:none;filter:none}}
+@keyframes assemble-ring{from{opacity:0;transform:scale(1)}35%{opacity:.95}to{opacity:0;transform:scale(.42)}}
+
+/* Contact: the landing ring exists only with the Core inside it. */
+.contact-dock:not([data-docked])::before,.contact-dock:not([data-docked])::after{opacity:0!important}
+.contact-dock::before,.contact-dock::after{transition:opacity .35s}
+html[data-orb-hidden] .contact-dock{display:none!important}
+@media(min-width:761px) and (max-height:830px){.contact{padding-block:14px 18px}.contact .actions{margin-top:28px;gap:36px}}
+@media(max-width:760px) and (max-height:720px){.contact{padding-block:14px 20px}.contact .actions{margin-top:22px;gap:28px}}
+
+/* Scroll cost: the masked rim and the sheen are only built for the panel in use.
+   At rest its own border carries the same colours. */
+[data-holo]:not(:hover):not(:focus-within)>.holo{display:none}
+.project-small,.skill,.project.featured{border-color:#72f6dc40 #c09bff38 #71c6ff30 #8fb4e838}
