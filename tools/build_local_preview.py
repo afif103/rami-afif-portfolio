@@ -2,9 +2,9 @@ from pathlib import Path
 import base64,re,mimetypes,sys
 root=Path(__file__).resolve().parents[1]/'public'
 s=(root/'index.html').read_text(encoding='utf-8')
-for name in ['portfolio.css','moving-core.css','future.css','world.css']:
+for name in ['portfolio.css','moving-core.css','future.css','world.css','guide.css']:
     s=s.replace(f'<link rel="stylesheet" href="/assets/{name}">','<style>\n'+(root/'assets'/name).read_text(encoding='utf-8')+'\n</style>')
-for name in ['portfolio.js','core-art.js','core-gl.js','moving-core.js','fx.js','world.js']:
+for name in ['portfolio.js','core-art.js','core-gl.js','moving-core.js','fx.js','world.js','guide-answers.js','guide.js']:
     # The inline script retains defer semantics because it is moved below the body.
     s=s.replace(f'<script src="/assets/{name}" defer></script>','')
     script=(root/'assets'/name).read_text(encoding='utf-8')
@@ -22,6 +22,9 @@ for asset in [*portraits,*[x.relative_to(root).as_posix() for x in (root/'assets
         # File URL browsers can block a PDF data URI in a new tab. Download explicitly.
         s=s.replace(f'href="{data}" target="_blank" rel="noopener"',f'href="{data}" download="Rami_Afif_Resume.pdf"')
         s=s.replace(f'href="{data}" download>',f'href="{data}" download="Rami_Afif_Resume.pdf">')
+# Guide clips travel inside the file when they exist; without one the guide shows text only.
+for clip in sorted((root/'assets/voice').glob('*.mp3')):
+    s=s.replace("'/assets/voice/"+clip.name+"'","'data:audio/mpeg;base64,"+base64.b64encode(clip.read_bytes()).decode()+"'")
 s=s.replace('<meta name="viewport"','<meta name="robots" content="noindex,nofollow">\n  <meta name="viewport"',1)
 licenses='\n'.join(x.read_text(encoding='utf-8') for x in sorted((root/'assets/fonts').glob('*OFL.txt')))
 s=s.replace('</body>', '<script type="text/plain" id="font-licenses">'+licenses+'</script>\n</body>')

@@ -19,12 +19,15 @@
   <link rel="stylesheet" href="/assets/moving-core.css">
   <link rel="stylesheet" href="/assets/future.css">
   <link rel="stylesheet" href="/assets/world.css">
+  <link rel="stylesheet" href="/assets/guide.css">
   <script src="/assets/portfolio.js" defer></script>
   <script src="/assets/core-art.js" defer></script>
   <script src="/assets/core-gl.js" defer></script>
   <script src="/assets/moving-core.js" defer></script>
   <script src="/assets/fx.js" defer></script>
   <script src="/assets/world.js" defer></script>
+  <script src="/assets/guide-answers.js" defer></script>
+  <script src="/assets/guide.js" defer></script>
 </head>
 <body>
   <div class="depth-background" aria-hidden="true"><canvas id="depth-canvas" hidden></canvas></div>
@@ -52,6 +55,7 @@
         <div class="actions">
           <a class="button primary" href="#contact">Start a project <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="#projects">View work <span aria-hidden="true">↓</span></a>
+          <span class="guide-entry"><a class="guide-link" href="#about" data-guide-link>Ask my virtual guide</a></span>
         </div>
         <div class="hero-links"><a href="https://github.com/afif103">GitHub ↗</a><a href="https://linkedin.com/in/rami-afif">LinkedIn ↗</a><span>Zamboanga City, PH</span></div>
       </div>
@@ -143,6 +147,20 @@
           <div class="about-portrait-image"><img src="/assets/about-800.webp" srcset="/assets/about-480.webp 480w, /assets/about-800.webp 800w, /assets/about-1120.webp 1120w" sizes="(max-width:760px) min(90vw,360px), min(38vw,500px)" width="900" height="1125" loading="lazy" alt="Semi-realistic portrait of Rami Afif"></div>
           <figcaption><strong>Rami Afif</strong><span>AI &amp; Automation Engineer</span></figcaption>
         </figure>
+        <div class="guide" id="guide" hidden>
+          <button class="button secondary guide-open" id="guide-open" type="button" aria-expanded="false" aria-controls="guide-panel">Ask my virtual guide</button>
+          <div class="guide-panel" id="guide-panel" role="region" aria-labelledby="guide-label" tabindex="-1" hidden>
+            <div class="guide-head"><p class="guide-label" id="guide-label">Rami’s virtual guide · Prepared answers<span id="guide-voice-note" hidden>, AI voice</span></p><button class="guide-close" id="guide-close" type="button" aria-label="Close virtual guide">×</button></div>
+            <form class="guide-form" id="guide-form" autocomplete="off"><label for="guide-input">Type your question</label><div><input id="guide-input" type="text" maxlength="200" autocomplete="off" placeholder="Type here, e.g. How much does it cost?" enterkeyhint="send"><button type="submit">Ask</button></div></form>
+            <p class="guide-asked" id="guide-asked" hidden>You asked: <span id="guide-asked-words"></span></p>
+            <p class="guide-answer" id="guide-answer" aria-live="polite"></p>
+            <span class="guide-count" id="guide-count" role="status"></span>
+            <div class="guide-controls" id="guide-controls" hidden><button id="guide-stop" type="button" aria-disabled="true">Stop</button><button id="guide-mute" type="button">Mute</button></div>
+            <div class="guide-questions guide-next" id="guide-next" role="group" aria-label="Related questions" hidden><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button></div>
+            <button class="guide-draft" id="guide-draft" type="button" hidden>Put my question in a message</button>
+            <div class="guide-questions" id="guide-main" role="group" aria-label="Main questions"><button type="button" data-guide-question="who">Who is Rami?</button><button type="button" data-guide-question="services">What services does Rami offer?</button><button type="button" data-guide-question="built">What has Rami built?</button><button type="button" data-guide-question="cost">How much does it cost?</button><button type="button" data-guide-question="start">How do we start?</button><button type="button" data-guide-question="experience">What is Rami’s experience?</button></div>
+          </div>
+        </div>
       </div>
       <div class="about-copy">
         <p>I focus on Python, AI-assisted development and reliable API-driven workflows. My current contract work involves financial-data development, evidence validation and engineering review.</p>
@@ -190,7 +208,7 @@
       <button type="button" data-service-choice="2"><span class="module-dot fullstack"></span><strong>Full-stack AI applications</strong><small>Test two views of a product</small></button>
       <button type="button" data-service-choice="3"><span class="module-dot api"></span><strong>API integration</strong><small>Try a duplicate webhook</small></button>
     </div>
-    <div class="command-footer"><a href="#contact" data-menu-link>Contact</a><a href="#projects" data-menu-link>Selected projects ↗</a><a href="/resume.pdf" download>Résumé ↓</a><button id="core-visibility" type="button" aria-pressed="false">Hide floating Core</button><button id="core-home" type="button">Reset Core</button></div>
+    <div class="command-footer"><a href="#contact" data-menu-link>Contact</a><a href="#projects" data-menu-link>Selected projects ↗</a><a href="/resume.pdf" download>Résumé ↓</a><a href="#about" data-menu-link data-guide-link>Ask my virtual guide</a><button id="core-visibility" type="button" aria-pressed="false">Hide floating Core</button><button id="core-home" type="button">Reset Core</button></div>
   </dialog>
   <dialog id="inquiry-dialog" class="command-dialog inquiry-dialog" aria-labelledby="inquiry-title">
     <div class="command-head"><div><p class="eyebrow">Project inquiry</p><h2 id="inquiry-title">Let's build something.</h2></div><button type="button" class="dialog-close" data-close="inquiry-dialog" aria-label="Close project inquiry" autofocus>×</button></div>

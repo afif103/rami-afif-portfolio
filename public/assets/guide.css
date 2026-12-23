@@ -1,0 +1,86 @@
+/* Virtual guide under the About portrait. Not a dialog: the page, the Core and
+   its design cycle carry on around it. */
+.guide[hidden],.guide [hidden]{display:none!important}
+.about .guide{grid-column:1;grid-row:4;justify-self:stretch;min-width:0}
+.guide-open{width:100%;justify-content:center;min-height:48px}
+/* The guide's own colour is the site's violet, apart from the mint of the way
+   to start a project. */
+.guide-panel{position:relative;padding:12px 12px 16px;background:#0c1024;border:1px solid #c09bffb3;border-radius:4px 22px 4px 22px;box-shadow:0 0 46px -18px #8a74ff}
+.guide-open.guide-open{border-color:#c09bffcc;color:#e9ddff}
+.guide-head{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.guide .guide-label{margin:0;padding-top:10px;font-size:13px;line-height:1.4;color:#cad4e7}
+.guide button{cursor:pointer}
+.guide-close,.guide-questions button,.guide-controls button,.guide-draft,.guide-form button{min-width:44px;min-height:44px;font:inherit;font-size:15px;color:var(--text);background:#070f21;border:1px solid #50618a;border-radius:10px}
+.guide-close{flex:none;font-size:24px;line-height:1;background:transparent;border-color:transparent}
+.guide-questions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.guide-questions button{padding:8px 14px;text-align:left;border-color:#c09bff80}
+.guide .guide-answer{margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--text)}
+.guide .guide-answer:empty{margin:0}
+.guide-next button{border-style:dashed}
+.guide .guide-draft{margin-top:12px;padding:8px 14px;width:100%}
+.guide-form{margin-top:4px}
+.guide-form label,.guide-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.guide-form div{display:flex;flex-wrap:wrap;gap:6px}
+.guide-form input{flex:99 1 270px;min-width:0;min-height:52px;padding:8px 7px;font:inherit;font-size:16px;color:var(--text);caret-color:#c09bff;background:#050b19;border:2px solid #c09bff;border-radius:12px}
+.guide-form input::placeholder{font-size:14px;color:#bdb4dc;opacity:1}
+.guide-form input:focus-visible{outline:3px solid #c09bff;outline-offset:2px;box-shadow:0 0 22px 2px #8a74ffb3}
+.guide .guide-form button{flex:1 0 60px;max-width:100%;min-height:44px;padding:0 10px;font-weight:700;color:#130b2b;background:#c09bff;border-color:#c09bff;border-radius:12px}
+.guide .guide-form button:hover{background:#d4baff;border-color:#e9ddff}
+.guide .guide-asked{margin:8px 0 0;font-size:14px;line-height:1.4;color:#c9b4ff;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.guide-asked span{color:var(--text)}
+.guide .guide-asked+.guide-answer{margin-top:6px}
+.guide .guide-asked~.guide-controls{margin-top:8px}
+.guide-controls{display:flex;gap:8px;margin-top:12px}
+.guide-controls button{padding:8px 18px}
+.guide-controls button[aria-disabled=true]{color:#98a5c0;border-color:#2b3752;cursor:default}
+.guide button:hover:not([aria-disabled=true]){border-color:#c09bff}
+.guide button:focus-visible,.guide-panel:focus-visible{outline:3px solid #bff8ff;outline-offset:2px}
+.guide-close:hover{background:#121c36}
+@media(max-width:760px){.about .guide{width:min(100%,360px)}}
+
+/* While the guide's clip plays, the Core between the hands breathes with it. Every
+   rule needs the live Core there and motion on, so paused or reduced motion,
+   a hidden or dragged Core and the still picture never pulse. Light only: the
+   slot's size and place are left alone. */
+html[data-motion=on] .about-portrait[data-live][data-voice=gentle] .hands-dock:not([data-assemble]) .core-gl,
+html[data-motion=on] .about-portrait[data-live][data-voice=gentle] .hands-spill{animation:guide-breathe 1.5s ease-in-out infinite}
+@keyframes guide-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+
+/* The way in from the first screen: a glowing outlined pill with a light dot,
+   under the two buttons and quieter than them. The glow is still. */
+.hero .actions .guide-entry{flex-basis:100%;display:flex;margin-block:-2px -8px}
+.hero .actions .guide-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px 0 16px;font-weight:700;font-size:15px;color:#e9ddff;text-decoration:none;background:#171238;border:1px solid #c09bffcc;border-radius:999px;box-shadow:0 0 22px -4px #8a74ffcc,inset 0 0 14px -6px #c09bff99}
+.hero .actions .guide-link{position:relative}
+@media(max-width:900px){.hero .actions .guide-link{gap:7px;padding:0 9px;font-size:13px}.hero .actions .guide-link::after{left:9px}}
+/* Where Start a project is at its narrowest, the pill takes two lines rather
+   than grow wider than it. */
+@media(max-width:365px){.hero .actions .guide-link{max-width:133px;line-height:1.25;padding-block:4px}}
+@media(min-width:901px){.hero .actions .guide-link{gap:8px;padding:0 13px 0 12px;font-size:14px}.hero .actions .guide-link::after{left:12px}}
+@media(min-width:761px) and (max-width:1100px){.guide-form input::placeholder{font-size:12.5px}}
+.guide-link::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#e9ddff;box-shadow:0 0 8px 2px #c09bff}
+.hero .actions .guide-link:hover{color:#fff;border-color:#e9ddff}
+.command-footer a[data-guide-link]{display:inline-flex;align-items:center;min-height:44px;text-shadow:0 0 14px #3fc8ff}
+/* The button under the portrait glows three times; light only, motion on only. */
+@media(prefers-reduced-motion:no-preference){html[data-motion=on] .guide-open.guide-glow{animation:guide-glow 1.3s ease-in-out .2s 3}}
+@keyframes guide-glow{50%{box-shadow:0 0 26px 2px #8a74ff,0 0 8px 1px #c09bff;border-color:#e9ddff}}
+
+/* Movement: light only, by opacity and size of layers painted beforehand. The
+   Core never moves. None of it with motion paused or reduced, and the two that
+   repeat stop while off screen. */
+.guide-panel::after,.about-portrait .hands-spill::after,.about-portrait .emit::before{content:"";position:absolute;pointer-events:none;opacity:0}
+.guide-panel::after{inset:-2px;border:2px solid #e9ddff;border-radius:inherit;box-shadow:0 0 26px 3px #8a74ff,inset 0 0 26px -6px #c09bff}
+.about-portrait .hands-spill::after{inset:-25% 0;border-radius:50%;background:radial-gradient(closest-side,#e9ddff66,#a99bff4d 45%,#e9ddffe6 70%,#a99bff80 82%,#8a74ff00)}
+.about-portrait .emit::before{inset:0;border-radius:50%;background:radial-gradient(closest-side,#e9ddffb3,#c09bff66 35%,transparent 50%,#c09bff 62%,transparent 72%,transparent 84%,#c09bff 93%,transparent)}
+.guide-link.guide-pulse::after{content:"";position:absolute;left:15px;top:50%;width:8px;height:8px;margin-top:-4px;border:1px solid #e9ddff;border-radius:50%;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion=on] .guide-link.guide-pulse[data-onscreen]::after{animation:guide-dot 2.4s ease-out infinite}
+  html[data-motion=on] .guide-panel[data-voice][data-onscreen]::after{animation:guide-edge 2s ease-in-out infinite}
+  html[data-motion=on] .about-portrait[data-wave] .hands-spill::after{animation:guide-burst .7s ease-out both}
+  html[data-motion=on] .about-portrait[data-wave] .emit::before{animation:guide-rings .7s ease-out .35s both}
+  html[data-motion=on] .guide[data-wave] .guide-panel::after{animation:guide-arrive .65s ease-out .75s both}
+}
+@keyframes guide-dot{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.2)}}
+@keyframes guide-edge{0%,100%{opacity:.15}50%{opacity:.6}}
+@keyframes guide-burst{0%{opacity:0;transform:scale(.35)}35%{opacity:1}100%{opacity:0;transform:scale(1.45)}}
+@keyframes guide-rings{0%{opacity:0;transform:scale(.25)}40%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes guide-arrive{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
