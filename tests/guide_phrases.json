@@ -1,5 +1,5 @@
 {
-"note": "Stage 2e rule: typed words only ever get buttons unless they are a question label. tune: the right button must be first; suggestFirst: the named button first; frozen: sentences from earlier frozen sets, used only to prove that none of them answers or plays.",
+"note": "Typed words answer only when they are a question's own label or a listed way of asking it (aliases in public/assets/guide-answers.js); otherwise they get buttons or nothing. tune: the named question answers or its button is first; suggestFirst: the named button first and no answer; frozen: sentences from earlier frozen sets, kept to show that none of them answers or plays.",
 "suggestFirst": {"core":["whats the glow"],"built":["projects"], "experience":["experience"], "tools":["what languages do you know"], "live":["is it live","live website","where is it deployed"], "aicoding":["do you write the code yourself"], "privacy":["is it secure"], "freelance":["job opportunities"], "terms":["do we sign a contract"]},
 "tune": {
 "who": ["Who is Rami?", "who is rami", "who are you", "who's rami", "tell me about yourself", "introduce yourself", "about rami", "who is he", "can you introduce rami"],
@@ -8,7 +8,7 @@
 "experience": ["what is your experience", "What is Rami's experience?", "how many years of experience", "work history", "what is your background", "what is his expirience", "how long have you been working", "tell me about his career"],
 "tools": ["which tools do you use", "Which tools does Rami use?", "tools", "what tech stack", "which frameworks does he use", "what technology do you use", "what tols does rami use", "programming languages"],
 "cost": ["How much does it cost?", "price", "how much", "what is your rate", "how much do you charge for a website", "pricing for automation", "can you give me a quote", "is it expensive", "how much would a rag assistant cost", "whats the prize range and price", "is it free", "how mcuh is a websit"],
-"start": ["How do we start?", "how do i start", "how to get started", "i want to start a project", "what are the next steps", "how can we begin", "where do we start", "how do i proced", "lets get started"],
+"start": ["can i hire you", "How do we start?", "how do i start", "how to get started", "i want to start a project", "what are the next steps", "how can we begin", "where do we start", "how do i proced", "lets get started"],
 "workflow": ["What is workflow automation?", "workflow automation", "can you automate my workflow", "do you do automation", "what is automation", "automate our processes", "tell me about workflows", "what is workflow automatoin"],
 "rag": ["What is RAG?", "what is rag", "rag", "do you build chatbots", "can you make a chatbot", "can you create an ai assistant", "what is retrieval augmented search", "can it search my documents with an ai assistant", "do you build chatbts"],
 "webapp": ["Can Rami build a website or app?", "can you build a website", "do you make apps", "can he develop a web application", "i need a dashboard", "can you build a prototype", "can you design a websit", "do you build software"],
@@ -20,7 +20,7 @@
 "aicoding": ["do you use claude", "Does Rami use AI to code?", "do you use ai to code", "does he use ai tools for coding", "is it vibe coding", "do you use codex", "does rami use chatgpt", "who writes the code, ai"],
 "education": ["What is Rami's education?", "education", "where did you study", "what degree do you have", "is he certified", "certifications", "which university", "what is your educaton", "did he graduate from college"],
 "privacy": ["Is this private?", "is this chat private", "do you store my data", "are you recording this", "who sees what i write", "privacy", "do you collect data", "do you track me"],
-"freelance": ["is he looking for work", "Is Rami open to freelance work or a job?", "are you open to freelance work", "is rami available", "can i hire you", "does he accept freelance projects", "is he availble for employment", "open to work"],
+"freelance": ["is he looking for work", "do you take freelance projects", "Is Rami open to freelance work or a job?", "are you open to freelance work", "is rami available", "does he accept freelance projects", "is he availble for employment", "open to work"],
 "duration": ["How long does a project take?", "how long does it take", "how much time do you need", "what is your turnaround", "how fast can you deliver", "when will it be done, what is the timeframe", "how many days to build a website", "project duraton"],
 "terms": ["What about payment, contracts, meetings or support?", "payment", "do you accept paypal", "can we schedule a meeting", "can we do a call", "is there support after", "do you give warranty", "payment methods"],
 "where": ["Where is Rami?", "where is he", "where are you located", "what is your location", "which city", "are you in the philippines", "timezone", "where is ramy based"],

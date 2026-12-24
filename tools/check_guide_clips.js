@@ -9,8 +9,8 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..','public'));
 const manifest=JSON.parse(fs.readFileSync(process.argv[3]||path.join(__dirname,'guide_clips.json'),'utf8'));
-const {answers,fallback}=require(path.join(root,'assets','guide-answers.js'));
-const all=[...Object.entries(answers),['fallback',fallback]];
+const {answers,fallback,unsure}=require(path.join(root,'assets','guide-answers.js'));
+const all=[...Object.entries(answers),['fallback',fallback],['unsure',unsure]];
 const sha=data=>createHash('sha256').update(data).digest('hex');
 // Windows finds a file whatever its case; the web server will not.
 function exists(url){

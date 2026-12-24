@@ -46,6 +46,7 @@
       </div>
     </div>
   </header>
+  <div class="guide guide-dock" id="guide-dock" hidden><button class="guide-fab" id="guide-fab" type="button" aria-expanded="false" aria-controls="guide-panel"><span class="guide-orb" aria-hidden="true"></span><span class="guide-fab-words">Ask my virtual guide</span><span class="guide-fab-short">Ask me<span class="guide-fab-rest">, Rami’s virtual guide</span></span></button></div>
   <main id="main">
     <section class="shell hero" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -151,14 +152,19 @@
           <button class="button secondary guide-open" id="guide-open" type="button" aria-expanded="false" aria-controls="guide-panel">Ask my virtual guide</button>
           <div class="guide-panel" id="guide-panel" role="region" aria-labelledby="guide-label" tabindex="-1" hidden>
             <div class="guide-head"><p class="guide-label" id="guide-label">Rami’s virtual guide · Prepared answers<span id="guide-voice-note" hidden>, AI voice</span></p><button class="guide-close" id="guide-close" type="button" aria-label="Close virtual guide">×</button></div>
-            <form class="guide-form" id="guide-form" autocomplete="off"><label for="guide-input">Type your question</label><div><input id="guide-input" type="text" maxlength="200" autocomplete="off" placeholder="Type here, e.g. How much does it cost?" enterkeyhint="send"><button type="submit">Ask</button></div></form>
-            <p class="guide-asked" id="guide-asked" hidden>You asked: <span id="guide-asked-words"></span></p>
-            <p class="guide-answer" id="guide-answer" aria-live="polite"></p>
-            <span class="guide-count" id="guide-count" role="status"></span>
+            <div class="guide-log" id="guide-log" role="group" aria-label="Conversation" tabindex="0">
+              <p class="guide-reply guide-greeting">Hello! I’m Rami’s virtual guide. Ask me about his services, projects, experience or how to start.</p>
+              <ol class="guide-thread" id="guide-thread" aria-label="Earlier messages"></ol>
+              <p class="guide-asked" id="guide-asked" hidden><span class="guide-hidden">You: </span><span id="guide-asked-words"></span></p>
+              <p class="guide-answer guide-reply" id="guide-answer" aria-live="polite"></p>
+              <span class="guide-count" id="guide-count" role="status"></span>
+              <div class="guide-questions guide-next" id="guide-next" role="group" aria-label="Related questions" hidden><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button></div>
+              <button class="guide-draft" id="guide-draft" type="button" hidden>Put my question in a message</button>
+              <div class="guide-questions" id="guide-main" role="group" aria-label="Main questions"><button type="button" data-guide-question="who">Who is Rami?</button><button type="button" data-guide-question="services">What services does Rami offer?</button><button type="button" data-guide-question="built">What has Rami built?</button><button type="button" data-guide-question="cost">How much does it cost?</button><button type="button" data-guide-question="start">How do we start?</button><button type="button" data-guide-question="experience">What is Rami’s experience?</button></div>
+            </div>
+            <template id="guide-turn"><li><p class="guide-asked"><span class="guide-hidden">You: </span><span></span></p><p class="guide-reply"><span></span> <button class="guide-replay" type="button" aria-label="Play this answer again"><span aria-hidden="true">▶</span></button></p></li></template>
             <div class="guide-controls" id="guide-controls" hidden><button id="guide-stop" type="button" aria-disabled="true">Stop</button><button id="guide-mute" type="button">Mute</button></div>
-            <div class="guide-questions guide-next" id="guide-next" role="group" aria-label="Related questions" hidden><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button><button type="button" data-guide-next hidden></button></div>
-            <button class="guide-draft" id="guide-draft" type="button" hidden>Put my question in a message</button>
-            <div class="guide-questions" id="guide-main" role="group" aria-label="Main questions"><button type="button" data-guide-question="who">Who is Rami?</button><button type="button" data-guide-question="services">What services does Rami offer?</button><button type="button" data-guide-question="built">What has Rami built?</button><button type="button" data-guide-question="cost">How much does it cost?</button><button type="button" data-guide-question="start">How do we start?</button><button type="button" data-guide-question="experience">What is Rami’s experience?</button></div>
+            <form class="guide-form" id="guide-form" autocomplete="off"><label for="guide-input">Type your question</label><div><input id="guide-input" type="text" maxlength="200" autocomplete="off" placeholder="Type here, e.g. How much does it cost?" enterkeyhint="send"><button type="submit">Ask</button></div></form>
           </div>
         </div>
       </div>
