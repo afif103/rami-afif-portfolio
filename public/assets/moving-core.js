@@ -109,7 +109,7 @@
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)], root=document.documentElement,
     host=$('#moving-core'), orb=$('#core-orb'), canvas=$('#core-canvas'), bg=$('#depth-canvas'),
     dialog=$('#command-dialog'), inquiry=$('#inquiry-dialog'), textarea=$('#inquiry-message'), motionButton=$('#background-motion'),
-    menuButton=$('#core-menu-open'), visibilityButton=$('#core-visibility'), hero=$('#ai-core'), demo=$('#workflow-demo'),
+    menuButton=$('#core-menu-open'), visibilityButton=$('#core-visibility'), hero=$('#ai-core'), demo=$('#workflow-example'),
     reduced=matchMedia('(prefers-reduced-motion: reduce)'), cards=$$('.service'), links=$$('[data-core-module]');
   if(!host||!orb||!dialog||!demo)return;
   let ctx,bgctx,gl3d=null,depth=0;
@@ -410,7 +410,7 @@
   function activate(index,fromList=false){
     cancelDrag();closeDialog(dialog);setExample(index);
     const r=demo.getBoundingClientRect();
-    if(!fromList||r.top<$('.header').offsetHeight||r.bottom>innerHeight+60)go(innerWidth>1000&&innerHeight>=835?'#services':'#workflow-demo');
+    if(!fromList||r.top<$('.header').offsetHeight||r.bottom>innerHeight+60)go(innerWidth>1000&&innerHeight>=835?'#services':'#workflow-example');
   }
   function resetCore(){
     cancelDrag();hovered=-1;setExample(0);forceDock=null;time=0;handsTime=handsTurned=0;handsBegun=assemblyUsed=false;yaw=pitch=manualYaw=manualPitch=0;
@@ -535,6 +535,9 @@
   motionButton.addEventListener('click',()=>setMotion(!motion));motionButton.hidden=false;
   menuButton.hidden=!canDialog;$('#draft-inquiry').hidden=!canDialog;$('#similar-project').hidden=!canDialog;
   demo.hidden=false;$('#trace-entry').hidden=false;$('#core-reset').hidden=false;
+  // Links shared before the section was renamed still lead to it.
+  const oldLink=()=>{if(location.hash==='#workflow-demo')location.replace('#workflow-example');};
+  addEventListener('hashchange',oldLink);oldLink();
   root.setAttribute('data-core-ready','');host.hidden=false;hero.dataset.mode=ctx?'interactive':'still';
   host.dataset.render=ctx?'canvas':'static';if(!canDialog){orb.setAttribute('aria-label','Go to services');orb.removeAttribute('aria-haspopup');orb.addEventListener('click',()=>go('#services'));}
   bg.hidden=!bgctx;

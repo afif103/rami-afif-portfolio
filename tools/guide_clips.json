@@ -8,10 +8,10 @@
    "seconds": 12.38
   },
   "services": {
-   "text_sha256": "d38ae8757c42227182d1e884741105832477d8359b319f2a4c17f79d0249c201",
-   "sha256": "c5f0b18a71c7f3a71c079383d690734d24d4d289577def6c4885ddd74e77224e",
-   "bytes": 97344,
-   "seconds": 12.08
+   "text_sha256": "89efbe684dc7ca90994a566c78035e61fca4587091afc425654875d6cc900958",
+   "sha256": "347d7abdb5ca1bb9f308122df381b0d1aeea83f1aadfe9f74ad83965d1447997",
+   "bytes": 99264,
+   "seconds": 12.31
   },
   "built": {
    "text_sha256": "709d11a1bf702b94c0dfdb7b2312128b0756abb14499379a6eea9bb494539907",

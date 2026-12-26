@@ -20,7 +20,7 @@ python tools/build_local_preview.py preview.html
 
 - Hover over the four service labels. Drag the Core onto one or activate the label. Touch users can tap a service and scroll normally. Keyboard users can tab to any service, press Enter or use the Core menu. Arrow keys rotate the focused Core. Home restores its angle.
 - Navigate between sections and check the Core's placement. Pause motion or hide it in the menu. System reduced motion disables movement by default.
-- Test both choices in each demo. The order example validates quantities. The document example searches a fixed policy using two preset questions. The checkout example compares stock to a requested quantity. The webhook example counts unique IDs within one run. Every scenario resets independently.
+- Test both choices in each example. The order example validates quantities. The document example searches a fixed policy using two preset questions. The checkout example compares stock to a requested quantity. The webhook example counts unique IDs within one run. Every scenario resets independently.
 - Open the illustrated Storefront project, check the résumé and try an inquiry draft. Draft text stays on the page until the visitor uses a copy or email action. Opening a mail draft needs a configured email app. The site never sends messages, charges a card, calls an AI service or writes to a database.
 
 ## Files and maintenance

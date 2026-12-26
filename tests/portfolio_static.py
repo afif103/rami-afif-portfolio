@@ -20,7 +20,7 @@ assert all((root/v).is_file() for v in h.paths)
 assert 'ai-core' in h.ids and 'core-canvas' in h.ids
 assert 'depth-canvas' in h.ids and 'background-motion' in h.ids
 assert 'assets/moving-core.js' in h.paths and 'assets/moving-core.css' in h.paths
-assert all(v in h.ids for v in ['moving-core','core-orb','workflow-demo','command-dialog','inquiry-dialog'])
+assert all(v in h.ids for v in ['moving-core','core-orb','workflow-example','command-dialog','inquiry-dialog'])
 assert s.count('data-core-dock=')==6
 assert 'Sample data' in s and 'Nothing is submitted automatically' in s
 css=(root/'assets/portfolio.css').read_text(encoding='utf-8')
@@ -35,9 +35,9 @@ assert 'subject=Project%20inquiry' in s
 assert s.count('class="project project-small tilt-card"')==3
 assert all(v in h.ids for v in ['storefront-image','storefront-image-open','storefront-image-dialog','storefront-image-close'])
 assert s.count('class="project featured tilt-card"')==1
-assert 'Original project infographic · Illustrative features and interface, not a live demo' in s
+assert 'Original project infographic · Illustrative features and interface, not a live product' in s
 assert hashlib.sha256((root/'images/saas-infographic.png').read_bytes()).hexdigest()=='d655c695ba8fd9c1b356b67580e4bac0af909d15eb8aa5cbb1d3c0ef27e85fac'
-assert hashlib.sha256((root/'resume.pdf').read_bytes()).hexdigest()=='7af313ddafa21012eb2138d05d8e29e1bfcbc4a754cac540ff07f1968339626b'
+assert hashlib.sha256((root/'resume.pdf').read_bytes()).hexdigest()=='992b818107f5c19624ae38fe09ff29683f4c725971fd0c005b295dd8ee5f0130'
 assert 'assets/core-art.js' in h.paths and 'assets/stellar.webp' in h.paths
 assert 'assets/world.js' in h.paths and 'assets/world.css' in h.paths
 assert len(list((root/'assets/fonts').glob('*.ttf')))==4

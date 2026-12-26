@@ -17,7 +17,7 @@
    for(const a of d.querySelectorAll('.header a,.header button:not([hidden]),.hero .actions a')){
      const r=a.getBoundingClientRect();test(r.left>=0&&r.right<=d.documentElement.clientWidth+1,'clip '+(a.id||a.textContent));
    }
-   if(path==='nojs'){test(v.getComputedStyle($('.core-static')).visibility==='visible'&&$('#workflow-demo').hidden,'no JS')}
+   if(path==='nojs'){test(v.getComputedStyle($('.core-static')).visibility==='visible'&&$('#workflow-example').hidden,'no JS')}
    else{
     const host=$('#moving-core'),motion=$('#background-motion');
     test(host.dataset.render===(path==='fallback'?'static':'canvas'),'render');
@@ -37,14 +37,14 @@
     for(let i=0;i<4;i++){
      click('[data-core-module="'+i+'"]');await wait(55);
      await until(()=>['services','demo'].includes(dock()));test(['services','demo'].includes(dock()),'demo '+i+' '+dock());
-     test($('#workflow-demo').dataset.example===String(i),'choose');
+     test($('#workflow-example').dataset.example===String(i),'choose');
      for(const key of ['valid','missing']){
       const input=$('#order-scenario');input.value=key;input.dispatchEvent(new v.Event('change'));click('#run-order');
       test($('#remaining-stock').textContent===String((key==='valid'?[4,1,0,1]:[5,0,1,1])[i]),'result '+i+key);
       test(fits(),'demo overflow');
      }
      click('#similar-project');test($('#inquiry-dialog').open&&$('#inquiry-message').value.includes('Hi Rami'),'draft');click('[data-close=inquiry-dialog]');
-     click('#reset-order');test($('#workflow-demo').dataset.result==='idle','reset');
+     click('#reset-order');test($('#workflow-example').dataset.result==='idle','reset');
     }
     click('#storefront-image-open');test($('#storefront-image-dialog').open,'image');click('#storefront-image-close');
     for(const key of ['projects','about','experience','contact']){

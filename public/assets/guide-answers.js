@@ -13,7 +13,7 @@
   // out whole because the single-file preview replaces them one by one.
   const answers={
     who:entry('Who is Rami?','/assets/voice/who.mp3','services experience built','Hi, I’m Rami’s virtual guide. Rami is an AI and automation engineer in Zamboanga City, Philippines. He builds full-stack AI applications and automates the work between systems.'),
-    services:entry('What services does Rami offer?','/assets/voice/services.mp3','cost demos start','Rami offers four services: workflow automation, RAG and AI assistants, full-stack AI applications, and API integration. You can try a demo of each one on this page.'),
+    services:entry('What services does Rami offer?','/assets/voice/services.mp3','cost demos start','Rami offers four services: workflow automation, RAG and AI assistants, full-stack AI applications, and API integration. You can try an example of each one on this page.'),
     built:entry('What has Rami built?','/assets/voice/built.mp3','live tools aicoding','Rami built a multi-tenant storefront and POS system and an AI productivity engine. Both were deployed before but aren’t live now. He also built a RAG and agents platform as a personal learning project, and he’s working on a meeting assistant prototype.'),
     experience:entry('What is Rami’s experience?','/assets/voice/experience.mp3','education tools built','Rami is an independent contractor working on a financial data-to-article pipeline. Before that, he built his own AI applications and spent 12 years coordinating projects and operations.'),
     tools:entry('Which tools does Rami use?','/assets/voice/tools.mp3','aicoding built services','Mainly Python, FastAPI, Next.js, PostgreSQL, LangGraph and AWS.'),
@@ -24,7 +24,7 @@
     webapp:entry('Can Rami build a website or app?','/assets/voice/webapp.mp3','built cost duration','Rami builds web applications, dashboards and prototypes. For a mobile app, please ask him directly.'),
     connect:entry('Can Rami connect my tools?','/assets/voice/connect.mp3','workflow demos start','Rami connects existing services and data sources, and tests what happens when something fails.'),
     business:entry('What can AI do for my business?','/assets/voice/business.mp3','workflow rag start','It can connect your systems, search your documents and reduce repeated work. Tell Rami what takes time today.'),
-    demos:entry('How do I try the demos?','/assets/voice/demos.mp3','services workflow start','Go to Services, choose one, and test it with sample data in your browser.'),
+    demos:entry('How do I try the examples?','/assets/voice/demos.mp3','services workflow start','Go to Services, choose one, and test it with sample data in your browser.'),
     live:entry('Can I see Rami’s work live?','/assets/voice/live.mp3','built demos reviews','The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.'),
     reviews:entry('Are there client reviews?','/assets/voice/reviews.mp3','built experience contact','There are no client reviews on this site yet. You can look at Rami’s projects, source code and experience.'),
     aicoding:entry('Does Rami use AI to code?','/assets/voice/aicoding.mp3','tools built experience','Yes. Rami uses AI coding tools to speed up the work, together with clear specifications, testing and reviews.'),

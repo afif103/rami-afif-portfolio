@@ -65,6 +65,6 @@ with serve() as url,sync_playwright() as p:
     nojs.goto(url,wait_until='networkidle')
     assert nojs.locator('.core-static').is_visible()
     assert nojs.locator('#storefront-image-open').get_attribute('href')=='/images/saas-infographic.png'
-    assert not nojs.locator('#workflow-demo').is_visible()
+    assert not nojs.locator('#workflow-example').is_visible()
     b.close()
 print('Moving Core browser smoke checks passed.')

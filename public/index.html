@@ -78,13 +78,13 @@
       <div class="section-head"><div><p class="eyebrow">Services</p><h2 id="services-title">See how it works.</h2></div><span class="core-dock" data-core-dock="services" aria-hidden="true"></span><p>Pick a service and test a workflow with sample data. Each example runs in your browser.</p></div>
       <div class="lab">
       <div class="service-grid">
-        <article class="service tilt-card" id="service-automation"><h3>Workflow automation</h3><p>Design API-driven workflows that connect data, AI and human review, with validation and error handling.</p><button class="service-choice" type="button" data-service-choice="0" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>Workflow automation<span class="go" aria-hidden="true">↗</span></button></article>
-        <article class="service tilt-card" id="service-rag"><h3>RAG &amp; AI assistants</h3><p>Build document ingestion, semantic search, retrieval-augmented assistants and agent workflows.</p><button class="service-choice" type="button" data-service-choice="1" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>RAG &amp; AI assistants<span class="go" aria-hidden="true">↗</span></button></article>
-        <article class="service tilt-card" id="service-fullstack"><h3>Full-stack AI</h3><p>Build web applications, dashboards and prototypes with Python, FastAPI, Next.js and databases.</p><button class="service-choice" type="button" data-service-choice="2" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>Full-stack AI<span class="go" aria-hidden="true">↗</span></button></article>
-        <article class="service tilt-card" id="service-api"><h3>API integration</h3><p>Connect existing services and data sources, define integration requirements, and test expected and failure paths.</p><button class="service-choice" type="button" data-service-choice="3" hidden aria-pressed="false" aria-controls="workflow-demo"><span class="module-dot"></span>API integration<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-automation"><h3>Workflow automation</h3><p>Design API-driven workflows that connect data, AI and human review, with validation and error handling.</p><button class="service-choice" type="button" data-service-choice="0" hidden aria-pressed="false" aria-controls="workflow-example"><span class="module-dot"></span>Workflow automation<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-rag"><h3>RAG &amp; AI assistants</h3><p>Build document ingestion, semantic search, retrieval-augmented assistants and agent workflows.</p><button class="service-choice" type="button" data-service-choice="1" hidden aria-pressed="false" aria-controls="workflow-example"><span class="module-dot"></span>RAG &amp; AI assistants<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-fullstack"><h3>Full-stack AI</h3><p>Build web applications, dashboards and prototypes with Python, FastAPI, Next.js and databases.</p><button class="service-choice" type="button" data-service-choice="2" hidden aria-pressed="false" aria-controls="workflow-example"><span class="module-dot"></span>Full-stack AI<span class="go" aria-hidden="true">↗</span></button></article>
+        <article class="service tilt-card" id="service-api"><h3>API integration</h3><p>Connect existing services and data sources, define integration requirements, and test expected and failure paths.</p><button class="service-choice" type="button" data-service-choice="3" hidden aria-pressed="false" aria-controls="workflow-example"><span class="module-dot"></span>API integration<span class="go" aria-hidden="true">↗</span></button></article>
       </div>
-      <section id="workflow-demo" class="workflow-demo" aria-labelledby="workflow-title" hidden>
-        <div class="workflow-heading"><div><p class="eyebrow">Sample data · Interactive demo</p><h3 id="workflow-title">Trace an order</h3></div><span class="core-dock demo-dock" data-core-dock="demo" aria-hidden="true"></span></div>
+      <section id="workflow-example" class="workflow-demo" aria-labelledby="workflow-title" hidden>
+        <div class="workflow-heading"><div><p class="eyebrow">Sample data · Try it yourself</p><h3 id="workflow-title">Trace an order</h3></div><span class="core-dock demo-dock" data-core-dock="demo" aria-hidden="true"></span></div>
         <p id="demo-summary"></p>
         <div id="sample-document" hidden></div>
         <div class="workflow-input"><label for="order-scenario">Sample order</label><select id="order-scenario"><option value="valid">Order one item</option><option value="missing">Quantity missing</option></select><button class="button primary" id="run-order" type="button">Run order</button></div>
@@ -109,13 +109,13 @@
             <img id="storefront-image" src="/images/saas-infographic.png" width="1536" height="1024" loading="lazy" alt="Original multi-tenant SaaS concept infographic with illustrative storefront and POS interfaces, architecture and feature overview">
             <span class="image-expand"><span aria-hidden="true">↗</span> View larger</span>
           </a>
-          <figcaption>Original project infographic · Illustrative features and interface, not a live demo</figcaption>
+          <figcaption>Original project infographic · Illustrative features and interface, not a live product</figcaption>
         </figure>
         <div class="project-copy">
           <span class="status previous">Previously deployed · Not live</span>
           <h3>Multi-Tenant AI Storefront + POS SaaS</h3>
           <p>Designed and built a multi-tenant storefront and POS system, using AI coding tools to speed up implementation. Includes an AI dashboard assistant, buyer chat, automated orders, stock deduction and notifications, with row-level security and API tests.</p>
-          <p class="detail">Demo tested for about three months. Previously deployed on AWS and Vercel.</p>
+          <p class="detail">Test version ran for about three months. Previously deployed on AWS and Vercel.</p>
           <div class="tags"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>PostgreSQL</span><span>Redis</span><span>Celery</span></div>
           <a class="text-link" href="https://github.com/afif103/ai-storefront-platform">View source on GitHub ↗</a><button class="service-choice" id="trace-entry" type="button" hidden>Try the order simulation ↘</button>
         </div>
@@ -228,7 +228,7 @@
   <dialog class="project-image-dialog" id="storefront-image-dialog" aria-labelledby="storefront-image-title">
     <div class="project-dialog-head"><h2 id="storefront-image-title">Storefront + POS SaaS</h2><button type="button" id="storefront-image-close" autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div id="storefront-image-full" class="project-dialog-image"></div>
-    <p>Original project infographic · Illustrative features and interface, not a live demo.</p>
+    <p>Original project infographic · Illustrative features and interface, not a live product.</p>
   </dialog>
   <footer class="shell footer"><span>© Rami Afif</span><span><a href="https://linkedin.com/in/rami-afif">LinkedIn</a> · <a href="https://github.com/afif103">GitHub</a> · <a href="#top">Back to top ↑</a></span></footer>
 </body>
