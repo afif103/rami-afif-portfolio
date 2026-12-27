@@ -37,7 +37,7 @@ assert all(v in h.ids for v in ['storefront-image','storefront-image-open','stor
 assert s.count('class="project featured tilt-card"')==1
 assert 'Original project infographic · Illustrative features and interface, not a live product' in s
 assert hashlib.sha256((root/'images/saas-infographic.png').read_bytes()).hexdigest()=='d655c695ba8fd9c1b356b67580e4bac0af909d15eb8aa5cbb1d3c0ef27e85fac'
-assert hashlib.sha256((root/'resume.pdf').read_bytes()).hexdigest()=='992b818107f5c19624ae38fe09ff29683f4c725971fd0c005b295dd8ee5f0130'
+assert hashlib.sha256((root/'resume.pdf').read_bytes()).hexdigest()=='887312f5ce0196f22e427eb050109328b9777755de2291fbb0c276ef0f479edc'
 assert 'assets/core-art.js' in h.paths and 'assets/stellar.webp' in h.paths
 assert 'assets/world.js' in h.paths and 'assets/world.css' in h.paths
 assert len(list((root/'assets/fonts').glob('*.ttf')))==4

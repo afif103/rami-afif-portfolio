@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const zlib=require('node:zlib');
 const {fitDock,handsLive,slotSeen,pictureDock,mayTravel,HANDS_FORM}=require('../public/assets/moving-core.js');
 const root=path.join(__dirname,'..','public');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -59,7 +60,74 @@ test('the portrait is a still picture without scripts, in three sizes beside mat
     }
     assert.notDeepEqual(bytes('assets/about-'+width+'.webp'),bytes('assets/about-open-'+width+'.webp'));
   }
-  assert.match(html,/og:image" content="https:\/\/rami-afif-portfolio\.vercel\.app\/assets\/portrait\.webp"/);
+  assert.match(html,/og:image" content="https:\/\/ramiafif\.com\/assets\/portrait\.webp"/);
+});
+test('the site names one address: canonical, og:url, article data, sitemap and robots agree',()=>{
+  const all=fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>path.join(entry.parentPath,entry.name));
+  for(const file of all){
+    let content=fs.readFileSync(file,'latin1');
+    if(file.endsWith('.pdf'))content+=[...pdfObjects(content).values()].map(object=>object.stream).join('\n');   // compressed parts too
+    assert.doesNotMatch(content,/rami-afif-portfolio|vercel\\*\.app|workers\\*\.dev/i,path.relative(root,file));
+  }
+  const site='https://ramiafif.com',pages={'index.html':site+'/','ai-development-workflow.html':site+'/ai-development-workflow'};
+  for(const [name,address] of Object.entries(pages)){
+    const html=read(name);
+    assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map(m=>m[1]),[address],name);
+    assert.deepEqual([...html.matchAll(/property="og:url" content="([^"]*)"/g)].map(m=>m[1]),[address],name);
+    for(const [,image] of html.matchAll(/(?:og|twitter):image" content="([^"]*)"/g)){
+      assert.ok(image.startsWith(site+'/'),image);assert.ok(fs.existsSync(path.join(root,image.slice(site.length))),image);
+    }
+  }
+  const data=JSON.parse(read('ai-development-workflow.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.url,pages['ai-development-workflow.html']);assert.equal(data.mainEntityOfPage,data.url);
+  assert.equal(data.author.url,site);assert.ok(data.image.startsWith(site+'/'),data.image);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(m=>m[1]),Object.values(pages));
+  assert.match(read('robots.txt'),/^Sitemap: https:\/\/ramiafif\.com\/sitemap\.xml\r?$/m);
+});
+// The objects of a PDF file: number -> dictionary text and, where there is one, the inflated stream.
+function pdfObjects(latin1){
+  const objects=new Map();
+  for(const [,number,body] of latin1.matchAll(/^(\d+) 0 obj\r?\n([\s\S]*?)\r?\nendobj/gm)){
+    const start=body.match(/stream\r?\n/);let stream='';
+    if(start){
+      const raw=Buffer.from(body.slice(start.index+start[0].length,body.lastIndexOf('endstream')),'latin1');
+      stream=(/\/FlateDecode/.test(body.slice(0,start.index))?zlib.inflateSync(raw):raw).toString('latin1');
+    }
+    objects.set(Number(number),{dict:start?body.slice(0,start.index):body,stream});
+  }
+  return objects;
+}
+test('the résumé names and opens the site address, and the link lies on that text',()=>{
+  const objects=pdfObjects(bytes('resume.pdf').toString('latin1')),all=[...objects.values()];
+  const pages=all.filter(object=>/\/Type\/Page\b/.test(object.dict));assert.equal(pages.length,1);
+  const fonts={};
+  for(const object of all)for(const [,name,number] of object.dict.matchAll(/\/(F\d+) (\d+) 0 R/g)){
+    const font=objects.get(Number(number)).dict,letters=new Map();
+    const map=objects.get(Number(font.match(/\/ToUnicode (\d+) 0 R/)[1])).stream;
+    for(const [,block] of map.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const [,code,hex] of block.matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g))
+      letters.set(parseInt(code,16),Buffer.from(hex,'hex').swap16().toString('utf16le'));
+    fonts[name]={letters,first:Number(font.match(/\/FirstChar (\d+)/)[1]),widths:font.match(/\/Widths\s*\[([^\]]*)\]/)[1].trim().split(/\s+/).map(Number)};
+  }
+  const content=objects.get(Number(pages[0].dict.match(/\/Contents (\d+) 0 R/)[1])).stream;
+  const runs=[...content.matchAll(/([\d.]+) ([\d.]+) Td \/(F\d+) ([\d.]+) Tf(\[[^\]]*\]\s*TJ|<[0-9A-Fa-f]+>\s*Tj)/g)].map(([,x,y,name,size,show])=>{
+    const {letters,first,widths}=fonts[name];let text='',width=0;
+    for(const [,hex,adjust] of show.matchAll(/<([0-9A-Fa-f]+)>|(-?\d+(?:\.\d+)?)/g)){
+      if(hex)for(const code of Buffer.from(hex,'hex')){text+=letters.get(code);width+=widths[code-first];}
+      else width-=Number(adjust);
+    }
+    return {x:Number(x),y:Number(y),end:Number(x)+width*Number(size)/1000,text};
+  });
+  const page=runs.map(run=>run.text).join('');
+  assert.ok(page.includes('RAMI AFIF'),'the text was decoded');assert.doesNotMatch(page,/rami-afif-portfolio|vercel\.app|workers\.dev/i);
+  const shown=runs.filter(run=>run.text==='ramiafif.com');assert.equal(shown.length,1);
+  const links=all.filter(object=>/\/Subtype\/Link\b/.test(object.dict)).map(object=>({
+    uri:object.dict.match(/\/URI\(([^)]*)\)/)[1],rect:object.dict.match(/\/Rect\s*\[([^\]]*)\]/)[1].trim().split(/\s+/).map(Number)}));
+  assert.equal(links.length,5);
+  const own=links.filter(link=>!/^(mailto:|https:\/\/(linkedin|github)\.com\/)/.test(link.uri));
+  assert.deepEqual(own.map(link=>link.uri),['https://ramiafif.com/']);
+  const [x0,y0,x1,y1]=own[0].rect,[run]=shown;
+  assert.ok(Math.abs(x0-run.x)<.2&&Math.abs(x1-run.end)<.2,'link '+x0+'..'+x1+', text '+run.x+'..'+run.end);
+  assert.ok(y0<run.y&&run.y<y1);
 });
 test('the hands slot reuses the one Core: no new context, canvas or form',()=>{
   const controller=read('assets/moving-core.js');
