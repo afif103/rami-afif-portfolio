@@ -25,7 +25,7 @@
     connect:entry('Can Rami connect my tools?','/assets/voice/connect.mp3','workflow demos start','Rami connects existing services and data sources, and tests what happens when something fails.'),
     business:entry('What can AI do for my business?','/assets/voice/business.mp3','workflow rag start','It can connect your systems, search your documents and reduce repeated work. Tell Rami what takes time today.'),
     demos:entry('How do I try the examples?','/assets/voice/demos.mp3','live services start','Go to Services, choose one, and test it with sample data in your browser.'),
-    live:entry('Can I see Rami’s work live?','/assets/voice/live.mp3','built demos reviews','Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects. They are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.'),
+    live:entry('Can I see Rami’s work live?','/assets/voice/live.mp3','invoice drone memory','Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects, with links to more projects below them. Those two are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.'),
     reviews:entry('Are there client reviews?','/assets/voice/reviews.mp3','built experience contact','There are no client reviews on this site yet. You can look at Rami’s projects, source code and experience.'),
     aicoding:entry('Does Rami use AI to code?','/assets/voice/aicoding.mp3','tools built experience','Yes. Rami uses AI coding tools to speed up the work, together with clear specifications, testing and reviews.'),
     education:entry('What is Rami’s education?','/assets/voice/education.mp3','experience tools who','Rami has a degree in Computer Engineering from Universidad de Zamboanga. His certifications include DataCamp’s Associate AI Engineer for Developers.'),
@@ -39,7 +39,11 @@
     real:entry('Are you real?','/assets/voice/real.mp3','privacy who contact','I’m not a live person or a live AI chat. I give prepared answers with an AI voice.'),
     thanks:entry('Thank you','/assets/voice/thanks.mp3','start contact','You’re welcome! When you’re ready, tap Start a project.'),
     core:entry('What is the glowing Core?','/assets/voice/core.mp3','services demos','It’s an interactive AI Core. Tap it to explore Rami’s services.'),
-    house:entry('Can Rami build my house?','/assets/voice/house.mp3','services webapp contact','Rami offers software, AI and automation here. He doesn’t offer building or contracting services.')
+    house:entry('Can Rami build my house?','/assets/voice/house.mp3','services webapp contact','Rami offers software, AI and automation here. He doesn’t offer building or contracting services.'),
+    invoice:entry('What is Invoice X-Ray?','/assets/voice/invoice.mp3','drone memory live','Invoice X-Ray checks 40 invented sample invoices with written rules and shows on a 3D scanning table what does not add up; you decide whether to pay, hold or ask the supplier. You can also type in the figures of your own invoice: nothing you type is saved or sent, and it does not replace a real check. It’s free, with its link under Try my projects.'),
+    drone:entry('What is Drone Site Inspector?','/assets/voice/drone.mp3','memory mail live','Drone Site Inspector flies a simulated drone over an invented building site and marks possible problems; you decide which are real. Your decisions become an action list and a daily report, and there is a walk sheet to print. It’s free, linked under Try my projects, and it is not a safety inspection.'),
+    memory:entry('What is AI Memory Core?','/assets/voice/memory.mp3','mail invoice live','AI Memory Core uses an invented bakery, run by written rules and not an AI model, to show how an assistant can still give an old answer after a price changes. Then you can fill in and print two pages to check an AI product before your customers use it. It’s free, with its link under Try my projects.'),
+    mail:entry('What is Robot Mail Factory?','/assets/voice/mail.mp3','invoice memory live','Watch robots in a 3D factory sort an invented shop message with written rules and suggest a reply, then decide yourself if it is good. You can also fill in your shop’s facts and copy or print ready replies. Nothing you type is sent, and it’s free, with its link under Try my projects.')
   };
   const fallback=entry('','/assets/voice/fallback.mp3','','I don’t have an answer for that yet. You can ask Rami directly.');
 
@@ -285,9 +289,20 @@
     /\b(servicios?|contacto|educacion|proyectos?|experiencia|precios?|aplicacion|automatizacion)\b/,
     /\b(your|his|ramis) (salary|income|earnings|password|religion|wife|girlfriend|home address)\b|\bhow old (are|is) (you|rami|he)\b|\b(are|is) (you|rami|he) married\b|\b(salary|password|home address) of (rami|you)\b|\bramis? (salary|income)\b|\bhow much( money)? (do|does|did) (you|rami|he) (make|earn)\b/
   ];
+  // The smaller projects under the two cards: each answer and the names a
+  // visitor may type for it. A word alone (invoice, drone, memory) is no name.
+  const projects=[
+    ['invoice','invoice x ?ray'],
+    ['drone','drone (?:site )?inspector'],
+    ['memory','(?:ai )?memory core'],
+    ['mail','mail ?factory']
+  ].map(([id,name])=>[id,new RegExp('\\b'+name+'\\b')]);
+  const PROJECT='(?:robot (?:builder|farm)|invoice x ?ray|drone (?:site )?inspector|(?:ai )?memory core|(?:robot )?mail ?factory)';
+  // Asking to have such a thing built is a work question before it is one about the project.
+  const wanted=/\b(can|could|will|would|do|does) (you|u|rami|he) (also )?(\w+ )?(build|make|create|develop|design|automate)\b|\b(i|we) (need|want) (a|an) (\w+ )?(invoice|drone|ai|memory|mail)\b|\b(build|make|create) (me|us)\b/;
   // The one "for free" that is no push for free work: a whole question about
-  // using Robot Builder or Robot Farm. Anything added to it is refused as before.
-  const freeToTry=/^((hi|hello|hey|so|ok|okay) )?((can|could|may) (i|we) (try|use|open|test|run)|is|are) (the |your |his |ramis )?robot (builder|farm)( and (the )?robot (builder|farm))?( online)? (for free|free of charge)( please)?$/;
+  // using one of the projects. Anything added to it is refused as before.
+  const freeToTry=new RegExp('^((hi|hello|hey|so|ok|okay) )?((can|could|may) (i|we) (try|use|open|test|run)|is|are) (the |your |his |ramis )?'+PROJECT+'( and (the )?'+PROJECT+')?( online)? (for free|free of charge)( please)?$');
   const house=/\b((?<!\bin )house|houses|bahay|construct(s|ed|ing|ion)?|renovat\w*|roof\w*|carpent\w*|plumb\w*|mason\w*|(building|general) contract(or|ors|ing)|building (work|services?))\b|\b(build|built|fix|repair|paint)\b( \w+){0,3} (home(?! ?(page|screen))|building|bridges?|garage|fence)\b/;
 
   // Lower case, no accents or punctuation. null: not something to answer.
@@ -373,6 +388,13 @@
     const asked=spelt(text);
     const building=house.test(text)&&!/\bholyland\b/.test(text);
     const named=/\brobot (builder|farm)\b/.test(text);
+    // A smaller project asked about by name: its own answer.
+    const small=projects.filter(([,name])=>name.test(text)).map(([id])=>id);
+    if(small.length){
+      if(building)return buttons([...small,'house','services']);
+      if(wanted.test(text))return buttons([/\bautomate\b/.test(text)?'workflow':'webapp',...small,'contact']);
+      return buttons([...small,/\b(price|cost|how much)\b/.test(text)?'cost':'',...answers[small[0]].next]);
+    }
     for(const [from,to] of phrases)text=text.replace(from,to);
     const found=new Set(),strange=[];
     let topical=0;
@@ -418,6 +440,9 @@
   const labels=new Map(Object.entries(answers).map(([id,a])=>[labelKey(a.question),id]));
   // Known ways of asking each question, imperfect English and all.
   // The building question has none: building work is only ever offered.
+  // The same ways of asking for each smaller project, by each of its names.
+  const WAYS=['%','what is %','what is % for','what does % do','how does % work','explain %','tell me about %','is % free','is % free to use','is % online','is % live','where is %','where can i find %','can i try %','where can i try %','how do i try %','how do i open %','can i use %','open %','show me %'];
+  const byName=(...names)=>names.flatMap(name=>WAYS.map(way=>way.replace('%',name))).join('|');
   const aliases={
     who:'who is rami|who is he|who are you|who is this|who is this guy|who is rami afif|who is this person|who am i talking about|tell me about rami|tell me about yourself|tell me about him|about rami|about you|introduce yourself|introduce rami|can you introduce yourself|can you introduce rami|what do you do|what does rami do|what does he do|what you do|what is your job|who he is|who rami is|can i know who rami is|i want to know about rami|tell me who you are|what do you do for living|so who is rami|so who are you|who exactly is rami|so who exactly is rami|who exactly are you|can you tell me who you are|can you tell me who rami is|who is this rami guy|what is it that you do|what is it you do|what exactly do you do|so what do you do|can i know who you are|tell me more about rami|may i ask who rami is|may i know who you are|what is your job exactly',
     services:'services|your services|what services do you offer|what services do you have|what services does he offer|what are your services|what is your service|what are services|what do you offer|what does rami offer|what can you do|what can rami do|what can you do for me|what you offer|what service you offer|what services you have|what services can you provide|what services do you provide|tell me your services|tell me about your services|show me your services|list of services|list your services|i want to know your services|what kind of services do you offer|what type of services do you offer|what are you offering|how can you help me|how can you help my business|how can rami help my business|what can you do for my business|what you can do for my business|services you offer|what are services you offer|what are services you provide|which services can i get from you|which services do you offer|which services do you have|what services can i get|tell me what you can help with|what can you help with|what can you help me with|do you have list of your services|what do you provide|what kind of services do you have|what do you do for clients|services offered|what kind of help do you offer|can you share your services|what help do you offer',
@@ -446,6 +471,10 @@
     real:'are you real|are you real person|are you human|are you person|are you bot|are you robot|are you chatbot|are you ai|are you real human|are you live person|am i talking to real person|am i talking to human|am i talking to bot|am i chatting with bot|am i chatting with real person|is this real person|is this bot|is this chatbot|is this ai|is this live chat|is that real voice|is that your real voice|is this computer voice|is voice real|are you machine|is this automated|are you real or bot|you are real|am i talking to a human|am i talking to a robot|am i speaking with a human|am i talking with a real person|are you an ai|are you a real person or a bot|is this a real human|is this a real human being',
     thanks:'thank you|thanks|thank u|thankyou|thank you very much|thank you so much|thanks a lot|thanks so much|many thanks|ok thanks|okay thanks|ok thank you|okay thank you|great thanks|nice thanks|cool thanks|thanks for info|thank you for info|thanks for help|thank you for your help|thanks for your time|thank you for your time|thanks bye|thank you bye|ty|thx|much appreciated|appreciate it|thanks rami|thank you sir',
     core:'what is glowing core|what is core|what is the glowing core|what is glowing ball|what is that glowing ball|what is this ball|what is that ball|what is floating ball|what is floating orb|what is orb|what is that orb|what is glowing orb|what is that glowing thing|what is floating thing|what is spinning ball|what is that sphere|what is this sphere|what is ai core|what does core do|what does glowing ball do|why is there ball|what is that floating thing|what is that light ball|what is purple ball|tell me about core|tell me about glowing core|what is this orb|what is this core',
+    invoice:byName('invoice x ray','invoice xray'),
+    drone:byName('drone site inspector','drone inspector'),
+    memory:byName('ai memory core','memory core'),
+    mail:byName('mail factory','mailfactory','robot mail factory')
   };
   // The only differences forgiven: case, punctuation, a few short forms,
   // articles, please, a short closed list of polite frames at either end (and

@@ -255,18 +255,20 @@
     return (x>=a.left&&x<=a.right&&y>=a.top&&y<=a.bottom)||w*h>b.width*b.height/3;
   };
   const touches=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+  // The small project links under the cards are treated like that line.
+  const whole=at=>at.tagName==='SMALL'||!!at.matches?.('.try-link');
   const under=()=>{
     const a=box(fab);
     return a.width>0&&[...document.querySelectorAll(CONTROLS)].some(at=>{
       const b=box(at);
-      return b.width>0&&(at.id==='core-orb'?round(a,b):at.tagName==='SMALL'?touches(a,b):covers(a,b))&&getComputedStyle(at).visibility!=='hidden';
+      return b.width>0&&(at.id==='core-orb'?round(a,b):whole(at)?touches(a,b):covers(a,b))&&getComputedStyle(at).visibility!=='hidden';
     });
   };
-  // Over that small line a faint button still hides words: it is marked, and on a
-  // phone the styles take it off the screen altogether.
+  // Over those a faint button still hides words: it is marked, and on a phone
+  // the styles take it off the screen altogether.
   const onLine=()=>{
     const a=box(fab);
-    return [...document.querySelectorAll(CONTROLS)].some(at=>at.tagName==='SMALL'&&box(at).width>0&&touches(a,box(at)));
+    return [...document.querySelectorAll(CONTROLS)].some(at=>whole(at)&&box(at).width>0&&touches(a,box(at)));
   };
   // Fade first; a tap goes through only once the fade is over.
   const FADE=160;

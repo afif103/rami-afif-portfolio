@@ -104,8 +104,30 @@
     return {inner:'rgba('+tone(0)+',.18)',outer:'rgba('+tone(1)+',.11)',edge:'rgba('+tone(1)+',0)',
       scale:+mix(handsFit[from][0],handsFit[to][0]).toFixed(3),lift:+mix(handsFit[from][1],handsFit[to][1]).toFixed(2)};
   }
+  // The top Core changes by itself: three seconds a design, six for a picked one.
+  const AUTO_STEP=3000,AUTO_PICK=6000;
+  // Why the change rests now, or '' when it may go on. With motion off it goes on
+  // only after the visitor pressed play (still).
+  function autoRest(s){
+    return !s.ready?'not-ready':s.paused?'paused':!s.motion&&!s.still?'motion':s.hidden?'tab':s.dialog?'dialog':
+      s.dock!=='hero'||s.coreHidden?'elsewhere':s.seen<.5?'out-of-view':s.dragging?'dragging':s.held>=0?'link':'';
+  }
+  // One timer, and none while resting: every return starts a whole wait, so
+  // nothing missed is made up for. shown() is -1 for the resting form, else 0-3.
+  function autoCore({set,clear,change}){
+    let shown=-1,span=AUTO_STEP,timer=0,on=false;
+    const stop=()=>{if(timer){clear(timer);timer=0;}};
+    const restart=()=>{stop();if(on)timer=set(step,span);};
+    function step(){timer=0;shown=(shown+1)%4;span=AUTO_STEP;restart();change();}
+    return {
+      shown:()=>shown,restart,
+      run(go){if(go===on)return;on=go;restart();},
+      pick(index){shown=index;span=AUTO_PICK;restart();},
+      reset(){shown=-1;span=AUTO_STEP;restart();}
+    };
+  }
   const {paintCore,paintBackground}=typeof module==='object'&&module.exports?require('./core-art.js'):window.CoreArt;
-  if(typeof module==='object'&&module.exports){module.exports={spring,simulate,makeDraft,paintCore,paintBackground,runExample,fitDock,handsLive,slotSeen,pictureDock,HANDS_SHOWN,handsShownFor,mayTravel,HANDS_FORM,HANDS_HOLD,handsForm,handsClock,handsTurn,handsLook,arrives};return;}
+  if(typeof module==='object'&&module.exports){module.exports={spring,simulate,makeDraft,paintCore,paintBackground,runExample,fitDock,handsLive,slotSeen,pictureDock,HANDS_SHOWN,handsShownFor,mayTravel,HANDS_FORM,HANDS_HOLD,handsForm,handsClock,handsTurn,handsLook,arrives,AUTO_STEP,AUTO_PICK,autoCore,autoRest};return;}
   const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)], root=document.documentElement,
     host=$('#moving-core'), orb=$('#core-orb'), canvas=$('#core-canvas'), bg=$('#depth-canvas'),
     dialog=$('#command-dialog'), inquiry=$('#inquiry-dialog'), textarea=$('#inquiry-message'), motionButton=$('#background-motion'),
@@ -119,6 +141,37 @@
   let motion=!reduced.matches, coreHidden=false, selected=-1, hovered=-1, outcome='idle', time=0, yaw=0,pitch=0;
   let mouse={x:.5,y:.5},pointer=null,drag=null,blockClick=false,drop=null,raf=0,last=0,paintAt=0,bgAt=0,dirty=true;
   let dockId='',scrollUntil=0, pose={x:0,y:0,s:0}, velocity={x:0,y:0,s:0}, target=null,transit=null,layoutDirty=true, autoReturn=null, forceDock=null, copySequence=0, runSequence=0, runTimers=[];
+  // The self-changing top Core. It needs the whole 3D Core: without it (no WebGL,
+  // still picture, not built yet) links, caption and picture stay as they are.
+  const autoButton=$('#core-auto');
+  let autoPaused=false,autoStill=false,autoNamed=-1,autoPainted=false,over=-1,heroSeen=0;
+  const auto=autoCore({set:(f,ms)=>setTimeout(f,ms),clear:id=>clearTimeout(id),change:()=>{dirty=true;syncAuto();schedule();}});
+  const autoReady=()=>!!gl3d?.stats.full()&&!host.dataset.glReason;
+  // A link under a mouse or pen, or reached by keyboard. Focus left by a click or
+  // a tap does not hold the change.
+  const heldLink=()=>over>=0?over:links.findIndex(a=>a.matches(':focus-visible'));
+  function syncAuto(){
+    const ready=autoReady(),held=heldLink();
+    auto.run(!autoRest({ready,paused:autoPaused,motion,still:autoStill,hidden:document.hidden,
+      dialog:dialog.open||inquiry.open||$('#storefront-image-dialog').open,dock:dockId,coreHidden,seen:heroSeen,dragging:!!drag?.moving,held}));
+    paintToggle(ready);paintLit(ready,held);
+  }
+  // Lights the link and names in the caption the design now showing.
+  function paintLit(ready,held){
+    if(ready&&dockId!=='hero')return;
+    const index=!ready||coreHidden?-1:held>=0?held:auto.shown();
+    if(!ready&&!autoPainted)return;
+    autoPainted=ready;
+    links.forEach((a,i)=>{const lit=String(i===index);if(a.dataset.active!==lit)a.dataset.active=lit;});
+    if(autoNamed!==index){autoNamed=index;updateHint();}
+  }
+  function paintToggle(ready){
+    const absent=!gl3d||!!host.dataset.glReason,off=autoPaused||!motion&&!autoStill,label=off?'Play design changes':'Pause design changes';
+    if(autoButton.hidden!==absent)autoButton.hidden=absent;
+    const shown=ready&&!coreHidden?'':'hidden';if(autoButton.style.visibility!==shown)autoButton.style.visibility=shown;
+    if(autoButton.title!==label){autoButton.title=label;autoButton.setAttribute('aria-label',label);}
+    if(autoButton.dataset.paused!==String(off))autoButton.dataset.paused=String(off);
+  }
   const rect=id=>{const el=$('[data-core-dock="'+id+'"]');return el&&el.getBoundingClientRect();};
   const visible=(r,top,bottom)=>r&&r.width>0&&r.top>=top&&r.bottom<=bottom;
   // The portrait in About: a slot between the hands, the same picture without
@@ -214,6 +267,7 @@
     const header=$('.header').getBoundingClientRect(),top=Math.max(0,header.bottom),h=innerHeight,w=document.documentElement.clientWidth;
     const hr=rect('hero'),sr=rect('services'),dr=rect('demo'),cr=rect('contact'),rr=rect('rail'),nr=rect('header');
     const options=[['services',sr],['demo',dr],['contact',cr]];
+    heroSeen=slotSeen(hr,top,h);
     // Keep the expanded sphere centred in its slot until it passes the header.
     if(hr.bottom>top+hr.height*.52&&hr.top<h-55){
       const pct=clamp((top-hr.top)/(hr.height*.48),0,1);
@@ -321,6 +375,8 @@
     const px=pointer?clamp((pointer.x-pose.x)/Math.max(200,pose.s),-1,1):0,py=pointer?clamp((pointer.y-pose.y)/Math.max(200,pose.s),-1,1):0;
     yaw+=(manualYaw+px*.53-yaw)*.16;pitch+=(manualPitch+py*.42-pitch)*.16;
     let next=hovered>=0?hovered+1:dockId==='hands'?handsForm(handsTime):dockId==='hero'?0:dockId==='demo'?current+1:selected+1;
+    // At the top the whole 3D Core shows the held link, else its own design.
+    if(dockId==='hero'&&autoReady()){const held=heldLink();next=(held>=0?held:auto.shown())+1;}
     if(drag?.moving)next=drop?(drop.matches('[data-core-module]')?+drop.dataset.coreModule:cards.indexOf(drop))+1:0;
     if(next!==shape){previousShape=shape;shape=next;morphStart=now;host.dataset.shape=String(shape);}
     if(arrives(drawnDock,dockId)&&hovered<0)previousShape=shape;
@@ -329,7 +385,7 @@
     const blend=u*u*(3-2*u);
     // The light on hands and sweater breathes with the Core's own heart.
     if(spill&&dockId==='hands'){spill.style.opacity=(.8+.2*Math.sin(time*2.2)).toFixed(3);dressHands(previousShape,shape,blend);}
-    if(gl3d?.draw({size:sz,time,yaw,pitch,shape,prev:previousShape,blend,now,animating:canAnimate(),hero:dockId==='hero'})){coreDrawn=true;if(flatSlow){flatSlow=false;host.dataset.render='canvas';}return;}
+    if(gl3d?.draw({size:sz,time,yaw,pitch,shape,prev:previousShape,blend,now,animating:canAnimate(),hero:dockId==='hero'&&u>=1})){coreDrawn=true;if(flatSlow){flatSlow=false;host.dataset.render='canvas';}return;}
     // WebGL first, then the 2D Core with the same forms. The poster is left for a
     // missing 2D context or a 2D Core that is itself measurably too slow.
     if(!ctx||flatSlow)return;
@@ -366,6 +422,7 @@
     if(dirty||animate&&now-paintAt>=(dockId==='hero'?32:52)){renderCore(now);paintAt=now;}
     if(dirty||animate&&now-bgAt>=(now<scrollUntil?30:66)){renderBG();bgAt=now;}
     showHands(now);
+    syncAuto();
     dirty=false;
     if(animate||drag||transit||layoutDirty)schedule();else last=0;
   }
@@ -373,6 +430,8 @@
   // Words can move without the page changing height: tell the text caps.
   const wordsMoved=()=>dispatchEvent(new Event('wordsmoved'));
   function setMotion(on){motion=on;scrollUntil=0;if(!on)slot?.removeAttribute('data-assemble');
+    // Stopping motion also stops a change the visitor had started without it.
+    if(!on)autoStill=false;
     // Turning motion back on gives a Core stilled by a slow moment one more try.
     if(on&&flatSlow){flatSlow=false;flatCosts=[];host.dataset.render='canvas';}
     root.dataset.motion=on?'on':'off';motionButton.title=on?'Pause motion':'Enable motion';motionButton.setAttribute('aria-label',motionButton.title);motionButton.setAttribute('aria-pressed',String(on));if(!on){transit=null;pointer=null;mouse={x:.5,y:.5};yaw=pitch=0;if(demo.dataset.result==='running')renderSimulation($('#order-scenario').value);}invalidate();}
@@ -413,7 +472,7 @@
     if(!fromList||r.top<$('.header').offsetHeight||r.bottom>innerHeight+60)go(innerWidth>1000&&innerHeight>=835?'#services':'#workflow-example');
   }
   function resetCore(){
-    cancelDrag();hovered=-1;setExample(0);forceDock=null;time=0;handsTime=handsTurned=0;handsBegun=assemblyUsed=false;yaw=pitch=manualYaw=manualPitch=0;
+    cancelDrag();hovered=over=-1;auto.reset();setExample(0);forceDock=null;time=0;handsTime=handsTurned=0;handsBegun=assemblyUsed=false;yaw=pitch=manualYaw=manualPitch=0;
     links.forEach(a=>a.dataset.active='false');setHidden(false);closeDialog(dialog);go('#top');
   }
   function targetAt(x,y){
@@ -435,6 +494,7 @@
     else if(e.key==='ArrowUp')manualPitch-=.18;
     else if(e.key==='ArrowDown')manualPitch+=.18;
     else return;
+    auto.restart();
     if(!motion){yaw=manualYaw;pitch=manualPitch;}
     e.preventDefault();dirty=true;schedule();
   });
@@ -453,7 +513,7 @@
   orb.addEventListener('pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
     const next=drag.moving?targetAt(e.clientX,e.clientY):null,was=drag.moving;
-    cancelDrag();if(was&&next)activate(next.matches('[data-core-module]')?Number(next.dataset.coreModule):cards.indexOf(next));
+    cancelDrag();if(was&&next){const index=next.matches('[data-core-module]')?Number(next.dataset.coreModule):cards.indexOf(next);auto.pick(index);activate(index);}
   });
   orb.addEventListener('lostpointercapture',cancelDrag);orb.addEventListener('pointercancel',cancelDrag);
   orb.addEventListener('click',()=>{if(!blockClick)openDialog(dialog,orb);});
@@ -467,18 +527,24 @@
   window.addEventListener('resize',()=>{cancelDrag();queueFit();invalidate();},{passive:true});
   window.visualViewport?.addEventListener('resize',invalidate,{passive:true});
   window.addEventListener('hashchange',invalidate);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else invalidate();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelDrag();if(raf)cancelAnimationFrame(raf);raf=0;last=0;syncAuto();}else invalidate();});
+  // Back from another page: a whole wait, never a change that was left over.
+  addEventListener('pageshow',e=>{if(e.persisted){over=-1;auto.restart();invalidate();}});
+  autoButton.addEventListener('click',()=>{
+    if(autoPaused||!motion&&!autoStill){autoPaused=false;autoStill=!motion;}else{autoPaused=true;autoStill=false;}
+    dirty=true;syncAuto();schedule();
+  });
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();cancelDrag();}});
   reduced.addEventListener?.('change',e=>{if(e.matches)handsTime=handsTurned=0;setMotion(!e.matches);});
   for(const [i,a] of links.entries()){
-    a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();hovered=-1;activate(i);});
-    a.addEventListener('pointerenter',()=>{hovered=i;dirty=true;schedule();});a.addEventListener('pointerleave',()=>{hovered=-1;dirty=true;schedule();});
+    a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();hovered=-1;auto.pick(i);activate(i);});
+    a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')over=i;hovered=i;dirty=true;schedule();});a.addEventListener('pointerleave',()=>{over=hovered=-1;dirty=true;schedule();});
     a.addEventListener('focus',()=>{hovered=i;dirty=true;schedule();});a.addEventListener('blur',()=>{hovered=-1;dirty=true;schedule();});
   }
   for(const [i,a] of cards.entries()){
     a.addEventListener('pointerenter',()=>{hovered=i;dirty=true;schedule();});a.addEventListener('pointerleave',()=>{hovered=-1;dirty=true;schedule();});
   }
-  for(const b of $$('[data-service-choice]')){b.hidden=false;b.addEventListener('click',()=>activate(Number(b.dataset.serviceChoice),!!b.closest('.service')));}
+  for(const b of $$('[data-service-choice]')){b.hidden=false;b.addEventListener('click',()=>{const listed=!!b.closest('.service');if(!listed)auto.pick(Number(b.dataset.serviceChoice));activate(Number(b.dataset.serviceChoice),listed);});}
   function clearRun(){runSequence++;for(const id of runTimers)clearTimeout(id);runTimers=[];$('#run-order').disabled=false;}
   function renderSimulation(scenario){
     clearRun();outcome=scenario;const result=runExample(current,scenario);demo.dataset.result=scenario;$('#start-value').textContent=result.before;$('#remaining-stock').textContent=result.stock;
@@ -543,7 +609,8 @@
   bg.hidden=!bgctx;
   const coarse=matchMedia('(pointer: coarse)');
   if(ctx&&window.CoreGL)gl3d=window.CoreGL.create({host,before:canvas,coarse:coarse.matches||innerWidth<700,onState:()=>{dirty=layoutDirty=true;schedule();}});
-  function updateHint(){$('#core-hint').textContent=coreHidden?'Choose a service':coarse.matches?'Tap a service to try it':'Drag the Core to a service';}
+  // A named design keeps the invitation beside it.
+  function updateHint(){$('#core-hint').textContent=autoNamed>=0&&!coreHidden?links[autoNamed].textContent.trim()+' · '+(coarse.matches?'tap':'click')+' to try':coreHidden?'Choose a service':coarse.matches?'Tap a service to try it':'Drag the Core to a service';}
   coarse.addEventListener?.('change',updateHint);updateHint();
   const navLinks=$$('nav a');
   function highlightNav(){

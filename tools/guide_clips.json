@@ -80,10 +80,10 @@
    "seconds": 4.38
   },
   "live": {
-   "text_sha256": "1ca9dd9e60fe38147a0fda966ce68911814566b0dc78472bcd06bf23408c0720",
-   "sha256": "6b40ffe88ea5172902b2beafa3fe269cf3fcfc59deeee8cfef39d3d472940d14",
-   "bytes": 124224,
-   "seconds": 15.44
+   "text_sha256": "ff3bf649fb469d9c91464dd4170ff77b628e3a232576cbd2cd4bd8649b559fb9",
+   "sha256": "ab9ea1e199dd42b34139b449429c98498cfb08d635d19e11b2c348899550a181",
+   "bytes": 146496,
+   "seconds": 18.24
   },
   "reviews": {
    "text_sha256": "a66ce7a38ae6abc71f81eee26a813082acc0a9a9c5950485f8cab40d113c19ac",
@@ -168,6 +168,30 @@
    "sha256": "09f1869fb79d3a27447a8660a6138d201ebd3266095c033fbe521fb30954eafa",
    "bytes": 51456,
    "seconds": 6.36
+  },
+  "invoice": {
+   "text_sha256": "91a83ce8f6dc9f3840f9499bfdbee222701a376f4a04f0f287ab6b5f41ecb6f8",
+   "sha256": "8680385810ce73001e0e666b87f18e9dc30c330eb26a1f6bfe83c0508b394ad0",
+   "bytes": 176832,
+   "seconds": 22.02
+  },
+  "drone": {
+   "text_sha256": "05942d474844b81380b776ef3c261b7eccf5cad632fc63d1346510a078b0d477",
+   "sha256": "ad31a66177af06b79bbf8087d1d22e98ce9b8798d756274e2dce432d84b5c87a",
+   "bytes": 147840,
+   "seconds": 18.39
+  },
+  "memory": {
+   "text_sha256": "fe108a9019b9ac216c57a8ef36cbd754602ecfa153db8ee09aca02511f79cd9b",
+   "sha256": "4b748bccfbd15b81f1225f0ed9b055a1a763232e150ead87b5ddc8ced5904bb5",
+   "bytes": 155712,
+   "seconds": 19.39
+  },
+  "mail": {
+   "text_sha256": "6b12d4d2b85dd978aa6ee19d95a88c5dd5bb43eb726bd54d2ee17e5caf28e044",
+   "sha256": "74023558d070c21b7f59c8da61c8832c8faccd423b93957ea236d749dc2fe14c",
+   "bytes": 144192,
+   "seconds": 17.94
   },
   "fallback": {
    "text_sha256": "00ad5485da2bfdfd5b815c3e74cec0bfce660cdd58770846ff8b668b3826e9af",

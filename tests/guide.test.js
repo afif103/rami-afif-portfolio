@@ -101,7 +101,7 @@ const APPROVED={
   connect:'Rami connects existing services and data sources, and tests what happens when something fails.',
   business:'It can connect your systems, search your documents and reduce repeated work. Tell Rami what takes time today.',
   demos:'Go to Services, choose one, and test it with sample data in your browser.',
-  live:'Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects. They are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.',
+  live:'Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects, with links to more projects below them. Those two are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.',
   reviews:'There are no client reviews on this site yet. You can look at Rami’s projects, source code and experience.',
   aicoding:'Yes. Rami uses AI coding tools to speed up the work, together with clear specifications, testing and reviews.',
   education:'Rami has a degree in Computer Engineering from Universidad de Zamboanga. His certifications include DataCamp’s Associate AI Engineer for Developers.',
@@ -116,9 +116,13 @@ const APPROVED={
   thanks:'You’re welcome! When you’re ready, tap Start a project.',
   core:'It’s an interactive AI Core. Tap it to explore Rami’s services.',
   house:'Rami offers software, AI and automation here. He doesn’t offer building or contracting services.',
+  invoice:'Invoice X-Ray checks 40 invented sample invoices with written rules and shows on a 3D scanning table what does not add up; you decide whether to pay, hold or ask the supplier. You can also type in the figures of your own invoice: nothing you type is saved or sent, and it does not replace a real check. It’s free, with its link under Try my projects.',
+  drone:'Drone Site Inspector flies a simulated drone over an invented building site and marks possible problems; you decide which are real. Your decisions become an action list and a daily report, and there is a walk sheet to print. It’s free, linked under Try my projects, and it is not a safety inspection.',
+  memory:'AI Memory Core uses an invented bakery, run by written rules and not an AI model, to show how an assistant can still give an old answer after a price changes. Then you can fill in and print two pages to check an AI product before your customers use it. It’s free, with its link under Try my projects.',
+  mail:'Watch robots in a 3D factory sort an invented shop message with written rules and suggest a reply, then decide yourself if it is good. You can also fill in your shop’s facts and copy or print ready replies. Nothing you type is sent, and it’s free, with its link under Try my projects.',
 };
-test('the 28 approved answers and the fallback, word for word, each with its own clip path',()=>{
-  assert.deepEqual(Object.keys(answers),Object.keys(APPROVED));assert.equal(Object.keys(answers).length,28);
+test('the 32 approved answers and the fallback, word for word, each with its own clip path',()=>{
+  assert.deepEqual(Object.keys(answers),Object.keys(APPROVED));assert.equal(Object.keys(answers).length,32);
   for(const [id,text] of Object.entries(APPROVED)){
     assert.equal(findAnswer(id).text,text,id);assert.equal(findAnswer(id).clip,'/assets/voice/'+id+'.mp3');
     assert.ok(answers[id].next.length>=2&&answers[id].next.length<=3,id+' follow-ups');
@@ -585,7 +589,7 @@ test('page: markup typed by a visitor stays plain text in the history too',()=>{
   assert.deepEqual(p.turns(),[[words,fallback.text]],'any innerHTML would have thrown');
   assert.ok(!p.plays.some(url=>url.includes('img')));
 });
-test('the new clip: the approved unsure line, with its own file, outside the 28',()=>{
+test('the new clip: the approved unsure line, with its own file, outside the 32 answers',()=>{
   assert.equal(unsure.text,'I’m not sure I understood. Did you mean one of these questions?');
   assert.equal(unsure.clip,'/assets/voice/unsure.mp3');assert.ok(!Object.hasOwn(answers,'unsure'));
   assert.ok(fs.statSync(path.join(__dirname,'..','public',unsure.clip)).size>10000);
@@ -846,6 +850,12 @@ test('corner: over the small line under a project any overlap counts',()=>{
   p.link.getBoundingClientRect=()=>({left:200,top:740,right:360,bottom:770,width:160,height:30});
   scroll(p);assert.equal(faded(p),true);
   const beside=scrolled(0);beside.link.tagName='SMALL';scroll(beside);assert.equal(faded(beside),false);
+});
+test('corner: over a small project link any overlap counts, as over the small line',()=>{
+  // The same 32% that leaves a control alone.
+  const p=scrolled(0);p.link.matches=selector=>selector.includes('.try-link');
+  p.link.getBoundingClientRect=()=>({left:200,top:740,right:360,bottom:770,width:160,height:30});
+  scroll(p);assert.equal(faded(p),true);assert.equal(p.fab.classList.contains('guide-clear'),true);
 });
 test('corner: over the small line it is marked to leave altogether; over a control it only fades',()=>{
   const clear=p=>p.fab.classList.contains('guide-clear');

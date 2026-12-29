@@ -6,7 +6,7 @@
  for(const [w,h,path='index'] of [[320,800],[360,800],[390,844],[768,1024],[820,1180],[1001,720],[1024,768],[1440,900],[844,390],[390,844,'fallback'],[1440,900,'reduced'],[390,844,'offline'],[390,844,'nojs']]){
   const f=document.createElement('iframe'); f.width=w; f.height=h;f.style='border:0;position:absolute;top:200px;left:0;transform-origin:0 0;transform:scale(.45)';
   if(path==='nojs')f.sandbox='allow-same-origin';
-  const failures=[],test=(c,m)=>{if(!c)failures.push(m)};
+  const failures=[],test=(c,m)=>{if(!c)failures.push(m)};let seen='';
   try{
    f.src='/'+(path==='nojs'?'index':path)+'.html';
    await new Promise(r=>{f.onload=r;document.body.append(f)});
@@ -27,6 +27,44 @@
     const host=$('#moving-core'),motion=$('#background-motion');
     test(host.dataset.render===(path==='fallback'?'static':'canvas'),'render');
     if(path==='reduced')test(motion.getAttribute('aria-pressed')==='false','auto pause');
+    // The self-changing Core is wired up: with the whole 3D Core at the top the
+    // pause button shows and the caption names a design. Looked at before the
+    // motion is paused below, because a paused page rightly stays as it is.
+    const toggle=$('#core-auto'),shown=()=>!toggle.hidden&&v.getComputedStyle(toggle).visibility!=='hidden';
+    test(toggle,'auto button');
+    if(h>=768&&path!=='reduced'&&path!=='fallback'){
+      const whole=performance.now()+6000;
+      while(host.dataset.glProgram!=='full'&&performance.now()<whole)await wait(100);
+      if(host.dataset.glProgram==='full'){
+        seen=' (automatic change checked)';
+        const end=performance.now()+4500;
+        while(!/ · (tap|click) to try$/.test($('#core-hint').textContent)&&performance.now()<end)await wait(100);
+        test(shown(),'pause button missing');
+        test(/ · (tap|click) to try$/.test($('#core-hint').textContent),'no automatic change: '+$('#core-hint').textContent);
+        // The times that matter, at one phone and one desktop size (about 20 s each).
+        if(path==='index'&&(w===390||w===1440)){
+          const caption=()=>$('#core-hint').textContent;
+          // Longer than one whole wait of 3 s, so a running change would show.
+          const stays=async what=>{await wait(100);const before=caption();await wait(3500);test(caption()===before,what+': '+before+' -> '+caption());};
+          click('#core-auto');await stays('changed while paused');click('#core-auto');
+          click('#core-menu-open');test($('#command-dialog').open,'menu open');await stays('changed with the menu open');click('[data-close=command-dialog]');
+          // A visitor's choice is held for 6 s. The change rests while the page is
+          // elsewhere, so the time counts from the return to the top.
+          click('[data-core-module="2"]');await wait(1500);
+          v.scrollTo({top:0,behavior:'instant'});
+          const home=performance.now()+3000;
+          while(host.dataset.dock!=='hero'&&performance.now()<home)await wait(30);
+          const back=performance.now();
+          await wait(300);const picked=caption();
+          test(host.dataset.dock==='hero'&&picked.includes('Full-stack'),'choice not shown: '+host.dataset.dock+' '+picked);
+          await wait(back+5500-performance.now());
+          test(caption()===picked,'choice not held for 5.5 s: '+picked+' -> '+caption());
+          while(caption()===picked&&performance.now()<back+7500)await wait(100);
+          test(caption()!==picked,'no change by 7.5 s after a choice: '+caption());
+          seen=' (automatic change, pause, menu and choice times checked)';
+        }
+      }else seen=' (automatic change not run: no whole 3D Core here)';
+    }
     if(motion.getAttribute('aria-pressed')==='true')click('#background-motion');
     const dock=()=>host.dataset.dock;
     async function until(check){
@@ -34,6 +72,8 @@
       while(!check()&&performance.now()<end)await wait(30);
     }
     if(h>=768)test(dock()==='hero','hero '+dock());
+    // Hidden Core: no pause button.
+    click('#core-menu-open');click('#core-visibility');await wait(150);test(!shown(),'pause button while the Core is hidden');click('#core-visibility');click('[data-close=command-dialog]');
     for(const a of d.querySelectorAll('[data-core-module]')){
      const r=a.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
      if(y<h)test(a.contains(d.elementFromPoint(x,y)),'hit '+a.textContent);
@@ -65,7 +105,7 @@
     click('#core-reset');await wait(80);test(!host.hidden,'reset core');
    }
   }catch(e){failures.push(e.message)}
-  f.remove();out.textContent+=path+' '+w+'×'+h+' '+(failures.join(', ')||'PASS')+'\n';
+  f.remove();out.textContent+=path+' '+w+'×'+h+' '+(failures.join(', ')||'PASS')+seen+'\n';
  }out.textContent+='Done';
 })();
 </script>
