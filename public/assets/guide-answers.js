@@ -14,7 +14,7 @@
   const answers={
     who:entry('Who is Rami?','/assets/voice/who.mp3','services experience built','Hi, I’m Rami’s virtual guide. Rami is an AI and automation engineer in Zamboanga City, Philippines. He builds full-stack AI applications and automates the work between systems.'),
     services:entry('What services does Rami offer?','/assets/voice/services.mp3','cost demos start','Rami offers four services: workflow automation, RAG and AI assistants, full-stack AI applications, and API integration. You can try an example of each one on this page.'),
-    built:entry('What has Rami built?','/assets/voice/built.mp3','live tools aicoding','Rami built a multi-tenant storefront and POS system and an AI productivity engine. Both were deployed before but aren’t live now. He also built a RAG and agents platform as a personal learning project, and he’s working on a meeting assistant prototype.'),
+    built:entry('What has Rami built?','/assets/voice/built.mp3','live tools aicoding','Rami built a multi-tenant storefront and POS system and an AI productivity engine. Both were deployed before but aren’t live now. He also built a RAG and agents platform as a personal learning project, and he’s working on a meeting assistant prototype. You can try Robot Builder and Robot Farm free, under Try my projects.'),
     experience:entry('What is Rami’s experience?','/assets/voice/experience.mp3','education tools built','Rami is an independent contractor working on a financial data-to-article pipeline. Before that, he built his own AI applications and spent 12 years coordinating projects and operations.'),
     tools:entry('Which tools does Rami use?','/assets/voice/tools.mp3','aicoding built services','Mainly Python, FastAPI, Next.js, PostgreSQL, LangGraph and AWS.'),
     cost:entry('How much does it cost?','/assets/voice/cost.mp3','start duration terms','It depends on what you need. Tell Rami about your project, and he can discuss the scope and price with you.'),
@@ -24,8 +24,8 @@
     webapp:entry('Can Rami build a website or app?','/assets/voice/webapp.mp3','built cost duration','Rami builds web applications, dashboards and prototypes. For a mobile app, please ask him directly.'),
     connect:entry('Can Rami connect my tools?','/assets/voice/connect.mp3','workflow demos start','Rami connects existing services and data sources, and tests what happens when something fails.'),
     business:entry('What can AI do for my business?','/assets/voice/business.mp3','workflow rag start','It can connect your systems, search your documents and reduce repeated work. Tell Rami what takes time today.'),
-    demos:entry('How do I try the examples?','/assets/voice/demos.mp3','services workflow start','Go to Services, choose one, and test it with sample data in your browser.'),
-    live:entry('Can I see Rami’s work live?','/assets/voice/live.mp3','built demos reviews','The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.'),
+    demos:entry('How do I try the examples?','/assets/voice/demos.mp3','live services start','Go to Services, choose one, and test it with sample data in your browser.'),
+    live:entry('Can I see Rami’s work live?','/assets/voice/live.mp3','built demos reviews','Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects. They are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.'),
     reviews:entry('Are there client reviews?','/assets/voice/reviews.mp3','built experience contact','There are no client reviews on this site yet. You can look at Rami’s projects, source code and experience.'),
     aicoding:entry('Does Rami use AI to code?','/assets/voice/aicoding.mp3','tools built experience','Yes. Rami uses AI coding tools to speed up the work, together with clear specifications, testing and reviews.'),
     education:entry('What is Rami’s education?','/assets/voice/education.mp3','experience tools who','Rami has a degree in Computer Engineering from Universidad de Zamboanga. His certifications include DataCamp’s Associate AI Engineer for Developers.'),
@@ -208,6 +208,10 @@
     [/\bgcash\b/,'terms cost contact'],
     [/\b(do you|does (rami|he)) have a team\b/,'who experience contact'],
     [/\b(what is|whats|about) (the |your |his )?meeting assistant\b/,'built live tools'],
+    // "builds": the spelling step reads "builder" as that known word.
+    [/\brobot (builder|builds|farm)\b/,'live built demos'],
+    // "my projects" is the section's own title; one "my project" is the visitor's.
+    [/\btry (my projects|(a |the |your |his |ramis )?projects?)\b/,'live built demos'],
     [/\bindustr(y|ies)\b/,'experience built reviews'],
     [/\bwhat makes (you|him|rami) (different|unique|special|stand out)\b/,'experience who built'],
     [/\bprompt engineer(s|ing)?\b/,'rag aicoding services'],
@@ -231,6 +235,8 @@
     [/\b(needs?|want)\b.*\b(system|platform)\b/,'webapp connect workflow']
   ].map(([at,ids])=>[at,words(ids),true]).concat([
     // Whole questions.
+    // The "Try it" buttons under Try my projects, or the examples under Services.
+    [/\bcan (i|we) try (it|them)( now| please)*$/,'live demos'],
     [/^(what (do|can) (you|rami|he) offer|what can i get help with)$/,'services'],
     [/^what do (your|his|ramis) (customers|clients) say$/,'reviews'],
     [/^(which|what) (city|country)( (are you|is (rami|he)) (in|from|based in))?$|^(are you|is (rami|he)) (in|from|based in) (the )?(philippines|zamboanga|manila)$/,'where'],
@@ -279,6 +285,9 @@
     /\b(servicios?|contacto|educacion|proyectos?|experiencia|precios?|aplicacion|automatizacion)\b/,
     /\b(your|his|ramis) (salary|income|earnings|password|religion|wife|girlfriend|home address)\b|\bhow old (are|is) (you|rami|he)\b|\b(are|is) (you|rami|he) married\b|\b(salary|password|home address) of (rami|you)\b|\bramis? (salary|income)\b|\bhow much( money)? (do|does|did) (you|rami|he) (make|earn)\b/
   ];
+  // The one "for free" that is no push for free work: a whole question about
+  // using Robot Builder or Robot Farm. Anything added to it is refused as before.
+  const freeToTry=/^((hi|hello|hey|so|ok|okay) )?((can|could|may) (i|we) (try|use|open|test|run)|is|are) (the |your |his |ramis )?robot (builder|farm)( and (the )?robot (builder|farm))?( online)? (for free|free of charge)( please)?$/;
   const house=/\b((?<!\bin )house|houses|bahay|construct(s|ed|ing|ion)?|renovat\w*|roof\w*|carpent\w*|plumb\w*|mason\w*|(building|general) contract(or|ors|ing)|building (work|services?))\b|\b(build|built|fix|repair|paint)\b( \w+){0,3} (home(?! ?(page|screen))|building|bridges?|garage|fence)\b/;
 
   // Lower case, no accents or punctuation. null: not something to answer.
@@ -360,9 +369,10 @@
     let text=normalise(input);
     if(!text)return [];
     text=text.replace(/\b(save|saves|saving) ((me|us|my|our|a|the) (\w+ )?)?money\b/g,'help $2');
-    if(refused.some(r=>r.test(text)))return [];
+    if(!freeToTry.test(text)&&refused.some(r=>r.test(text)))return [];
     const asked=spelt(text);
     const building=house.test(text)&&!/\bholyland\b/.test(text);
+    const named=/\brobot (builder|farm)\b/.test(text);
     for(const [from,to] of phrases)text=text.replace(from,to);
     const found=new Set(),strange=[];
     let topical=0;
@@ -375,6 +385,8 @@
     const content=[...found].filter(n=>!isNeutral(n));
     // Building work: what else was asked about comes before the building answer.
     if(building){
+      // Asked about by name, Robot Builder or Robot Farm comes first.
+      if(named)return buttons(['live','house','services']);
       const past=/\b(experience\w*|background|worked)\b/.test(asked)?['experience']:[];
       const other=content.filter(n=>['experience','years','review','study'].includes(n));
       const software=content.filter(n=>SOFTWARE.has(n));
@@ -419,7 +431,7 @@
     webapp:'can rami build website or app|can you build website|can you build app|can you make website|can you make app|can you create website|can you develop website|can you design website|do you make websites|do you build websites|do you build apps|do you make apps|i need website|i need a website|i need app|i need an app|i want website|i want app|i need new website|i want to build website|i want to build app|i want to make website|can you build me website|can you build my website|can you build web app|do you do web development|can you make dashboard|can you build dashboard|do you make mobile apps|can you build mobile app|website development|i need web app|i need website for my business|i need a website for our business|can you make me an app|can you make me a website|can you build me an app|we need web app|we need website|we need app|we need a new website|can you create app|i want a website for my business|do you create websites|do you develop apps|can you make us a website|i need help building website|i need help with a website|can you develop mobile application|can you develop a website for me',
     connect:'can rami connect my tools|can you connect my tools|can you connect my apps|can you connect my systems|can you connect our tools|can you connect our systems|can you integrate my tools|can you integrate my apps|can you integrate our systems|do you do integrations|do you do api integration|do you offer api integration|api integration|what is api integration|can you connect apis|can you connect api|i need api integration|i need to connect my tools|i want to connect my apps|i want to connect my systems|can you link my apps|can you link my systems|can you sync my data|can you connect my database|can you connect my software|can my tools be connected|connect my tools|integrate my systems|can you integrate my systems|can you integrate systems|can you connect systems|do you integrate systems|can you integrate my software|can you integrate apis|can you link my website to my crm|can you connect my website to my crm',
     business:'what can ai do for my business|how can ai help my business|how ai can help my business|can ai help my business|what can ai do for business|how can ai help business|how can ai help me|can ai help me|how ai helps business|how can ai help my company|can ai help my company|what can ai do for my company|how can ai improve my business|how to use ai in my business|i want to use ai in my business|i want ai for my business|i need ai for my business|is ai useful for my business|benefits of ai for my business|what can ai do for us|how can ai help us|help my business with ai|how can ai help my small business|how can ai help small business|can ai help my small business|what can ai do for my small business|how ai can help my company|how would ai help my business|in what way can ai help my business|can ai help my store|can ai help my company grow',
-    demos:'how do i try demos|how can i try demos|how to try demos|can i try demo|can i try demos|can i try it|where is demo|where are demos|where can i try demos|show me demo|show me demos|do you have demo|do you have demos|i want to try demo|i want to see demo|demo|demos|try demo|how does demo work|how do demos work|can i test it|can i test demo|where can i test it|is there demo|let me try demo|how to use demo|how do i use demos|can i test the demos|where can i see demo|where can i see the demos|can i see demo|can i see the demos|how can i test demo|where do i try demos|is there demo i can try',
+    demos:'how do i try demos|how can i try demos|how to try demos|can i try demo|can i try demos|where is demo|where are demos|where can i try demos|show me demo|show me demos|do you have demo|do you have demos|i want to try demo|i want to see demo|demo|demos|try demo|how does demo work|how do demos work|can i test it|can i test demo|where can i test it|is there demo|let me try demo|how to use demo|how do i use demos|can i test the demos|where can i see demo|where can i see the demos|can i see demo|can i see the demos|how can i test demo|where do i try demos|is there demo i can try',
     live:'can i see ramis work live|can i see your work live|can i see work live|can i see your projects live|are your projects live|are your projects online|are your apps live|is storefront live|is storefront still online|is storefront online|is pos live|is pos system still online|is productivity engine live|is productivity engine online|are projects still running|are your projects still running|can i see projects running|where can i see your work live|is your work live|are they still live|can i visit your projects online|is your project still live|is your project live|are your projects still online|is your app still live|are any projects live',
     reviews:'are there client reviews|do you have reviews|do you have client reviews|any reviews|any client reviews|reviews|client reviews|where are reviews|can i see reviews|can i read reviews|show me reviews|show me client reviews|do you have testimonials|any testimonials|testimonials|what do your clients say|what do clients say|what do your customers say|do you have feedback from clients|client feedback|do you have references|can i see references|any references|do you have ratings|are there reviews|do you have any client feedback|do you have any client reviews|do you have any reviews|are there any reviews|can i see client feedback|do you have feedback from customers|any feedback from clients|any feedback from past clients|any reviews from past clients',
     aicoding:'does rami use ai to code|do you use ai to code|do you use ai for coding|do you use ai to write code|do you code with ai|are you using ai to code|do you use ai coding tools|do you write code with ai|does he use ai to code|do you use ai when coding|do you use ai in coding|you use ai to code|ai coding tools|do you use ai tools for coding|do you use ai for your code|do you use ai for your coding|do you use ai in your code|do you use ai to build|are you coding with ai',

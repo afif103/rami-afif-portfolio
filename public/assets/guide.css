@@ -111,6 +111,8 @@ html:has(dialog[open]) .guide-fab{display:none!important}
    been used since. */
 .guide .guide-fab.guide-under:not(:focus-visible),.guide .guide-fab.guide-under.guide-mouse{opacity:.28;transition-duration:.15s}
 .guide .guide-fab.guide-through:not(:focus-visible),.guide .guide-fab.guide-through.guide-mouse{pointer-events:none}
+/* Phones: over the small line under a project card it leaves altogether. */
+@media(max-width:760px),(max-height:500px){.guide .guide-fab.guide-clear:not(:focus-visible),.guide .guide-fab.guide-clear.guide-mouse{opacity:0}}
 .guide-orb{flex:none;width:10px;height:10px;border-radius:50%;background:#e9ddff;box-shadow:0 0 0 2px #c09bff59,0 0 10px 3px #8a74ff}
 .guide-fab-words{display:none}
 /* In the button's name, not on the screen. */

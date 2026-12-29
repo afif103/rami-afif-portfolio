@@ -2,7 +2,7 @@ from pathlib import Path
 import base64,re,mimetypes,sys
 root=Path(__file__).resolve().parents[1]/'public'
 s=(root/'index.html').read_text(encoding='utf-8')
-for name in ['portfolio.css','moving-core.css','future.css','world.css','guide.css']:
+for name in ['portfolio.css','moving-core.css','future.css','world.css','guide.css','try.css']:
     s=s.replace(f'<link rel="stylesheet" href="/assets/{name}">','<style>\n'+(root/'assets'/name).read_text(encoding='utf-8')+'\n</style>')
 for name in ['portfolio.js','core-art.js','core-gl.js','moving-core.js','fx.js','world.js','guide-answers.js','guide.js']:
     # The inline script retains defer semantics because it is moved below the body.
@@ -13,7 +13,7 @@ for name in ['portfolio.js','core-art.js','core-gl.js','moving-core.js','fx.js',
 # One size of the portrait stands in for the responsive set in the single file.
 s,count=re.subn(r'\s(?:srcset|sizes)="[^"]*"(?=[^>]*alt="Semi-realistic portrait)','',s);assert count==2
 portraits=['assets/about-800.webp',*['assets/about-open-%d.webp'%w for w in (480,800,1120)]]
-for asset in [*portraits,*[x.relative_to(root).as_posix() for x in (root/'assets/fonts').glob('*.ttf')],'assets/stellar.webp','images/saas-infographic.png','resume.pdf']:
+for asset in [*portraits,*[x.relative_to(root).as_posix() for x in (root/'assets/fonts').glob('*.ttf')],'assets/stellar.webp','images/saas-infographic.png','assets/try/robot-builder.webp','assets/try/robot-farm.webp','resume.pdf']:
     # Windows may not register these types, so name them explicitly.
     kind={'.ttf':'font/ttf','.webp':'image/webp'}.get(Path(asset).suffix) or mimetypes.guess_type(asset)[0]
     data='data:'+kind+';base64,'+base64.b64encode((root/asset).read_bytes()).decode()

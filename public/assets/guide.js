@@ -232,7 +232,9 @@
   }
   // What the corner button must not take a tap from: the page's controls and the
   // floating Core.
-  const CONTROLS='main a,main button,main select,main input,.footer a,#core-orb';
+  // The small honest line under each project card is kept readable the same way,
+  // and for it any overlap counts: a few hidden words change what it says.
+  const CONTROLS='main a,main button,main select,main input,.try-action small,.footer a,#core-orb';
   const box=at=>at.getBoundingClientRect();
   // The button's one soft glow. It is used up once seen; cut short, it may run
   // one more time. Opening the guide uses it up too.
@@ -252,12 +254,19 @@
     const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
     return (x>=a.left&&x<=a.right&&y>=a.top&&y<=a.bottom)||w*h>b.width*b.height/3;
   };
+  const touches=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
   const under=()=>{
     const a=box(fab);
     return a.width>0&&[...document.querySelectorAll(CONTROLS)].some(at=>{
       const b=box(at);
-      return b.width>0&&(at.id==='core-orb'?round(a,b):covers(a,b))&&getComputedStyle(at).visibility!=='hidden';
+      return b.width>0&&(at.id==='core-orb'?round(a,b):at.tagName==='SMALL'?touches(a,b):covers(a,b))&&getComputedStyle(at).visibility!=='hidden';
     });
+  };
+  // Over that small line a faint button still hides words: it is marked, and on a
+  // phone the styles take it off the screen altogether.
+  const onLine=()=>{
+    const a=box(fab);
+    return [...document.querySelectorAll(CONTROLS)].some(at=>at.tagName==='SMALL'&&box(at).width>0&&touches(a,box(at)));
   };
   // Fade first; a tap goes through only once the fade is over.
   const FADE=160;
@@ -266,7 +275,7 @@
     if(on===fab.classList.contains('guide-under'))return;
     clearTimeout(through);
     if(on){fab.classList.add('guide-under');through=setTimeout(()=>fab.classList.add('guide-through'),FADE);}
-    else{fab.classList.remove('guide-under');fab.classList.remove('guide-through');}
+    else{fab.classList.remove('guide-under');fab.classList.remove('guide-through');fab.classList.remove('guide-clear');}
   }
   // Is About's own copy of the guide (the panel or its button) about half on
   // screen, or filling half of the screen?
@@ -290,6 +299,7 @@
     const faded=fab.classList.contains('guide-under'),now=(rest||faded)&&under();
     if(faded&&!now)fade(false);
     if(rest&&now)fade(true);
+    if(now)fab.classList[onLine()?'add':'remove']('guide-clear');
     if(rest&&!now&&runs<2&&!document.hidden&&moving()&&!fab.classList.contains('guide-beckon')){runs++;fab.classList.add('guide-beckon');}
   }
   // Up to three follow-up or "Did you mean" buttons, in buttons already there.

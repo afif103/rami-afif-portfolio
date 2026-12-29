@@ -3,7 +3,7 @@
 <script>
 (async()=>{
  const out=document.querySelector('#results'), wait=ms=>new Promise(r=>setTimeout(r,ms));
- for(const [w,h,path='index'] of [[320,800],[390,844],[768,1024],[820,1180],[1001,720],[1024,768],[1440,900],[844,390],[390,844,'fallback'],[1440,900,'reduced'],[390,844,'offline'],[390,844,'nojs']]){
+ for(const [w,h,path='index'] of [[320,800],[360,800],[390,844],[768,1024],[820,1180],[1001,720],[1024,768],[1440,900],[844,390],[390,844,'fallback'],[1440,900,'reduced'],[390,844,'offline'],[390,844,'nojs']]){
   const f=document.createElement('iframe'); f.width=w; f.height=h;f.style='border:0;position:absolute;top:200px;left:0;transform-origin:0 0;transform:scale(.45)';
   if(path==='nojs')f.sandbox='allow-same-origin';
   const failures=[],test=(c,m)=>{if(!c)failures.push(m)};
@@ -17,6 +17,11 @@
    for(const a of d.querySelectorAll('.header a,.header button:not([hidden]),.hero .actions a')){
      const r=a.getBoundingClientRect();test(r.left>=0&&r.right<=d.documentElement.clientWidth+1,'clip '+(a.id||a.textContent));
    }
+   // "Try my projects": there without scripts, pictures loaded, menu link shown and inside the screen.
+   const tried=$('#try');test(tried&&tried.getBoundingClientRect().height>0,'try section');
+   for(const image of tried.querySelectorAll('img')){image.loading='eager';try{await image.decode()}catch{}test(image.naturalWidth===840,'try picture '+image.getAttribute('src'))}
+   const menu=$('.header a[href="#try"]').getBoundingClientRect();
+   test(menu.width>0&&menu.left>=0&&menu.right<=d.documentElement.clientWidth+1,'try menu '+menu.left+'..'+menu.right);
    if(path==='nojs'){test(v.getComputedStyle($('.core-static')).visibility==='visible'&&$('#workflow-example').hidden,'no JS')}
    else{
     const host=$('#moving-core'),motion=$('#background-motion');

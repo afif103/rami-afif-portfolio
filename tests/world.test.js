@@ -55,7 +55,8 @@ test('the world stays local and takes no words or pointer events',()=>{
 });
 
 // The browser half against a mocked page and graphics context.
-function mount({context=true,linked=true,reduced=false}={}){
+// tries: a "Try my projects" section between the first screen and Services.
+function mount({context=true,linked=true,reduced=false,tries=null}={}){
   const listeners={},canvasHandlers={},frames=[],timers=[],watched=[];
   const calls={draw:0,cam:[]};
   const gl=new Proxy({isContextLost:()=>false,getExtension:()=>null,getProgramParameter:()=>linked,
@@ -68,9 +69,11 @@ function mount({context=true,linked=true,reduced=false}={}){
   const canvas={setAttribute(){},getContext:()=>context?gl:null,addEventListener:(n,f)=>canvasHandlers[n]=f};
   const tops={top:0,services:800,projects:1900,about:3300,experience:4100,skills:5000,contact:5700};
   const window={MutationObserver:true};
+  if(tries!==null){for(const id in tops)if(id!=='top')tops[id]+=900;if(tries)tops.try=800;}
+  const tall={projects:1400,try:900};
   const scope={window,document:Object.assign(doc,{
       querySelector:s=>s==='.depth-background'?holder:null,querySelectorAll:()=>[dialog],
-      getElementById:id=>id in tops?{getBoundingClientRect:()=>({top:tops[id]-scope.scrollY,left:0,width:1440,height:id==='projects'?1400:800})}:null,
+      getElementById:id=>id in tops?{getBoundingClientRect:()=>({top:tops[id]-scope.scrollY,bottom:tops[id]-scope.scrollY+(tall[id]??800),left:0,width:1440,height:tall[id]??800})}:null,
       createElement:()=>canvas,createTreeWalker:()=>({nextNode:()=>null}),createRange:()=>({})}),
     NodeFilter:{SHOW_TEXT:4},matchMedia:q=>({matches:reduced&&q.includes('reduced'),addEventListener(){}}),
     innerWidth:1440,innerHeight:900,scrollY:0,devicePixelRatio:1,
@@ -93,6 +96,12 @@ test('the world draws, follows the scroll and never takes it over',()=>{
   r.scope.scrollY=1900;r.listeners.scroll();r.run(80);
   assert.ok(Math.abs(r.api.stats.station-2)<.01,String(r.api.stats.station));
   assert.equal(r.scope.scrollY,1900);
+});
+test('the flight holds at the first place to the end of "Try my projects"',()=>{
+  // The same layout with and without the section's element: services at 1700.
+  const at=tries=>{const r=mount({tries});r.run(2);r.scope.scrollY=700;r.listeners.scroll();r.run(80);return r.api.stats.station;};
+  assert.ok(at(true)<.01,'held: '+at(true));
+  assert.ok(at(false)>.1,'without it the flight has already left: '+at(false));
 });
 test('paused and reduced motion draw one still scene per place, then rest',()=>{
   for(const r of [mount({reduced:true}),(()=>{const r=mount();r.run(2);r.root.motion='off';r.changed();return r;})()]){

@@ -346,7 +346,9 @@ void main(){
 
   function measure(){
     const vh=innerHeight,y=scrollY;
-    keys=keysFrom(places.map(([id,station,focus])=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {top:r.top+y,height:r.height,station,focus:coarse||innerWidth<900?0:focus};}),vh);
+    // "Try my projects" is read from the first place: the flight holds there to its end.
+    const tries=document.getElementById('try');
+    keys=keysFrom(places.map(([id,station,focus])=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),end=id==='top'&&tries?tries.getBoundingClientRect().bottom+vh*.15:r.top+r.height;return {top:r.top+y,height:end-r.top,station,focus:coarse||innerWidth<900?0:focus};}),vh);
     // Line boxes of the page's words, in document coordinates.
     texts=[];
     const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),range=document.createRange();

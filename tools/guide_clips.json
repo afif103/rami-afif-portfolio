@@ -14,10 +14,10 @@
    "seconds": 12.31
   },
   "built": {
-   "text_sha256": "709d11a1bf702b94c0dfdb7b2312128b0756abb14499379a6eea9bb494539907",
-   "sha256": "7a9d8577d1ecdda08a68a2f80d353d4aa9a0ba69c39b3a91c17425906dd61dfb",
-   "bytes": 131520,
-   "seconds": 16.35
+   "text_sha256": "c199c138eda9b9d54511f12bf9ce342695b5bb2e18c90581f297c26b0017ad90",
+   "sha256": "446e3ad6c652db501b4ae2daef40709afa06c25c1cf45d0ddfeee70a5a72f4be",
+   "bytes": 167616,
+   "seconds": 20.88
   },
   "experience": {
    "text_sha256": "3bb5d7a7ec565abf0c6e900aa5748b795e9da60819129ad8fbb888da2b26e3fb",
@@ -80,10 +80,10 @@
    "seconds": 4.38
   },
   "live": {
-   "text_sha256": "f9abf18bc5f99349e2a6fb560900316c251664a1babe141790f8e3cbc4ea719c",
-   "sha256": "b43560906ca1b0064ec3a5f8d0c1211707737b727da5e9a42435dfdd438f2859",
-   "bytes": 45312,
-   "seconds": 5.57
+   "text_sha256": "1ca9dd9e60fe38147a0fda966ce68911814566b0dc78472bcd06bf23408c0720",
+   "sha256": "6b40ffe88ea5172902b2beafa3fe269cf3fcfc59deeee8cfef39d3d472940d14",
+   "bytes": 124224,
+   "seconds": 15.44
   },
   "reviews": {
    "text_sha256": "a66ce7a38ae6abc71f81eee26a813082acc0a9a9c5950485f8cab40d113c19ac",

@@ -18,6 +18,7 @@ python tools/build_local_preview.py preview.html
 
 ## What to try
 
+- Open "Try my projects" from the menu. Robot Builder opens https://robot.ramiafif.com and Robot Farm opens https://farm.ramiafif.com, each in a new tab. The layout is in public/assets/try.css and the two pictures in public/assets/try.
 - Hover over the four service labels. Drag the Core onto one or activate the label. Touch users can tap a service and scroll normally. Keyboard users can tab to any service, press Enter or use the Core menu. Arrow keys rotate the focused Core. Home restores its angle.
 - Navigate between sections and check the Core's placement. Pause motion or hide it in the menu. System reduced motion disables movement by default.
 - Test both choices in each example. The order example validates quantities. The document example searches a fixed policy using two preset questions. The checkout example compares stock to a requested quantity. The webhook example counts unique IDs within one run. Every scenario resets independently.
@@ -42,4 +43,4 @@ python tests/stage_qa.py qa-site
 python -m http.server 8001 --bind 127.0.0.1 --directory qa-site
 ```
 
-Open http://127.0.0.1:8001/qa.html and wait for Done. The harness runs eight viewport sizes plus canvas unavailable, reduced motion, embedded standalone HTML and JavaScript disabled cases. These are Chromium layout simulations. They cannot measure hardware performance on physical phones. An additional optional end-to-end script, tests/portfolio_smoke.py, requires Playwright for Python and Chromium.
+Open http://127.0.0.1:8001/qa.html and wait for Done. The harness runs nine viewport sizes plus canvas unavailable, reduced motion, embedded standalone HTML and JavaScript disabled cases. These are Chromium layout simulations. They cannot measure hardware performance on physical phones. An additional optional end-to-end script, tests/portfolio_smoke.py, requires Playwright for Python and Chromium.

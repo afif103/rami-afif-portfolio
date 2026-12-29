@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/assets/future.css">
   <link rel="stylesheet" href="/assets/world.css">
   <link rel="stylesheet" href="/assets/guide.css">
+  <link rel="stylesheet" href="/assets/try.css">
   <script src="/assets/portfolio.js" defer></script>
   <script src="/assets/core-art.js" defer></script>
   <script src="/assets/core-gl.js" defer></script>
@@ -37,7 +38,7 @@
       <a class="brand" href="#top" aria-label="Rami Afif, home"><span class="brandmark">RA<span>.</span></span></a>
       <div class="header-core-dock" data-core-dock="header" aria-hidden="true"></div>
       <nav aria-label="Main navigation">
-        <a href="#services">Services</a><a href="#projects">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+        <a href="#try">Try</a><a href="#services">Services</a><a href="#projects">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
       </nav>
       <div class="nav-tools">
         <button id="background-motion" aria-label="Pause motion" type="button" aria-pressed="false" hidden><span aria-hidden="true"></span></button>
@@ -73,6 +74,27 @@
         <figcaption class="core-caption"><span class="core-label">Interactive AI Core</span><span id="core-hint">Choose a service</span><button id="core-reset" hidden type="button" aria-label="Reset Core" title="Reset Core">↺</button></figcaption>
       </figure>
       <div class="hero-stack"><span>Python</span><span>FastAPI</span><span>Next.js</span><span>LangGraph</span><span>PostgreSQL</span><span>AWS</span></div>
+    </section>
+    <section class="section shell try" id="try" aria-labelledby="try-title">
+      <div class="section-head"><div><p class="eyebrow">Try it</p><h2 id="try-title">Try my projects.</h2></div><p>Free tools that run in your browser. <span class="try-whole">No sign-up.</span></p></div>
+      <div class="try-grid">
+        <article class="try-card">
+          <img src="/assets/try/robot-builder.webp" width="840" height="525" loading="lazy" alt="Robot arms building the block walls of a small house">
+          <div class="try-body">
+            <h3>Robot Builder</h3>
+            <p>Choose a house. Watch robots build it. See a rough price, materials and time.</p>
+            <div class="try-action"><a class="button primary" href="https://robot.ramiafif.com" target="_blank" rel="noopener" aria-label="Try it: Robot Builder, opens in a new tab">Try it <span aria-hidden="true">↗</span></a><small>Rough guide only, not a quote.</small></div>
+          </div>
+        </article>
+        <article class="try-card">
+          <img src="/assets/try/robot-farm.webp" width="840" height="525" loading="lazy" alt="Drawing of a vegetable field with three rows of young plants, a small robot and a carabao">
+          <div class="try-body">
+            <h3>Robot Farm</h3>
+            <p>Pick a vegetable. Get a picture guide from the first day to the last.</p>
+            <div class="try-action"><a class="button primary" href="https://farm.ramiafif.com" target="_blank" rel="noopener" aria-label="Try it: Robot Farm, opens in a new tab">Try it <span aria-hidden="true">↗</span></a><small>Learning tool, not farming advice.</small></div>
+          </div>
+        </article>
+      </div>
     </section>
     <section class="section shell" id="services" aria-labelledby="services-title">
       <div class="section-head"><div><p class="eyebrow">Services</p><h2 id="services-title">See how it works.</h2></div><span class="core-dock" data-core-dock="services" aria-hidden="true"></span><p>Pick a service and test a workflow with sample data. Each example runs in your browser.</p></div>

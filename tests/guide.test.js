@@ -90,7 +90,7 @@ test('a stalled clip cannot stay speaking: the watchdog gives it up',()=>{
 const APPROVED={
   who:'Hi, I’m Rami’s virtual guide. Rami is an AI and automation engineer in Zamboanga City, Philippines. He builds full-stack AI applications and automates the work between systems.',
   services:'Rami offers four services: workflow automation, RAG and AI assistants, full-stack AI applications, and API integration. You can try an example of each one on this page.',
-  built:'Rami built a multi-tenant storefront and POS system and an AI productivity engine. Both were deployed before but aren’t live now. He also built a RAG and agents platform as a personal learning project, and he’s working on a meeting assistant prototype.',
+  built:'Rami built a multi-tenant storefront and POS system and an AI productivity engine. Both were deployed before but aren’t live now. He also built a RAG and agents platform as a personal learning project, and he’s working on a meeting assistant prototype. You can try Robot Builder and Robot Farm free, under Try my projects.',
   experience:'Rami is an independent contractor working on a financial data-to-article pipeline. Before that, he built his own AI applications and spent 12 years coordinating projects and operations.',
   tools:'Mainly Python, FastAPI, Next.js, PostgreSQL, LangGraph and AWS.',
   cost:'It depends on what you need. Tell Rami about your project, and he can discuss the scope and price with you.',
@@ -101,7 +101,7 @@ const APPROVED={
   connect:'Rami connects existing services and data sources, and tests what happens when something fails.',
   business:'It can connect your systems, search your documents and reduce repeated work. Tell Rami what takes time today.',
   demos:'Go to Services, choose one, and test it with sample data in your browser.',
-  live:'The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.',
+  live:'Robot Builder and Robot Farm are online now and free to try. You’ll find them under Try my projects. They are rough guides, not a quote or farming advice. The storefront and productivity engine aren’t live now, but you can view their source code on GitHub.',
   reviews:'There are no client reviews on this site yet. You can look at Rami’s projects, source code and experience.',
   aicoding:'Yes. Rami uses AI coding tools to speed up the work, together with clear specifications, testing and reviews.',
   education:'Rami has a degree in Computer Engineering from Universidad de Zamboanga. His certifications include DataCamp’s Associate AI Engineer for Developers.',
@@ -839,6 +839,22 @@ test('corner: it fades only over the centre of a control or more than a third of
   assert.equal(over(300,740,30,30),true,'a small control’s centre');
   assert.equal(over(250,740,100,30),true,'42% of a control');
   assert.equal(over(200,740,160,30),false,'32%, centre clear');
+});
+test('corner: over the small line under a project any overlap counts',()=>{
+  // The same 32% that leaves a control alone, on the small line.
+  const p=scrolled(0);p.link.tagName='SMALL';
+  p.link.getBoundingClientRect=()=>({left:200,top:740,right:360,bottom:770,width:160,height:30});
+  scroll(p);assert.equal(faded(p),true);
+  const beside=scrolled(0);beside.link.tagName='SMALL';scroll(beside);assert.equal(faded(beside),false);
+});
+test('corner: over the small line it is marked to leave altogether; over a control it only fades',()=>{
+  const clear=p=>p.fab.classList.contains('guide-clear');
+  const control=scrolled();scroll(control);assert.equal(faded(control),true);assert.equal(clear(control),false);
+  const p=scrolled(0);p.link.tagName='SMALL';
+  p.link.getBoundingClientRect=()=>({left:p.link.left,top:740,right:p.link.left+160,bottom:770,width:160,height:30});
+  p.link.left=200;scroll(p,16);assert.equal(clear(p),false,'still moving');
+  p.run();assert.equal(clear(p),true);
+  p.link.left=0;scroll(p,16);assert.equal(clear(p),false,'clear of the line: back at once');
 });
 test('corner: About’s copy hides the button only from about half in view',()=>{
   const seen=top=>{const p=scrolled(0);p.$('#guide-open').top=top;scroll(p,16);return p.fab.hidden;};
